@@ -140,7 +140,7 @@ python -m pipeline.embed --workspace ../english-data-private \
   --model-dir ../english-models/multilingual --threshold 0.65
 ```
 
-A列とB列の非空セルを行番号付きで取得する。CPU上でローカルモデルを使用し、正規化ベクトルからコサイン類似度行列を作成。モデルディレクトリの内容ハッシュ・ライブラリバージョン・Python・環境を記録する。丸めた類似度を保存するため、モデルを再実行せずアラインメントを再現できる。初回推論のビット単位での再現性は異なる環境間では保証しない。閾値0.65は未較正。
+A列とB列の非空セルを行番号付きで取得する。CPU上でローカルモデルを使用し、正規化ベクトルからコサイン類似度行列を作成。モデルディレクトリの内容ハッシュ・ライブラリバージョン・Python・環境を記録する。丸めた類似度を保存するため、モデルを再実行せずアラインメントを再現できる。英文同士の近傍候補（類似度0.80以上、各行上位5件）も保存する。意味が近いというだけで表現を削除しない。初回推論のビット単位での再現性は異なる環境間では保証しない。閾値0.65は未較正。
 
 ## 7. Phase 4: LLM評価と候補生成（無料ローカルモデル）
 
@@ -183,7 +183,15 @@ python -m pipeline.benchmark --workspace ../english-data-private \
   --threshold 0.50 --threshold 0.65 --threshold 0.80
 ```
 
-同じ行を対応させるベースラインとEmbedding+動的計画法を同じ評価範囲で比較し、TP/FP/FN、Precision、Recall、F1を出力。分母ゼロはnull。ラベルをvalidation/testに分け、validationで閾値を選び、独立したtestで最終評価する。現在は実データの正解ラベル未作成で、CIは合成テストのみ。LLM評価の定量比較には別途人手ラベルが必要。
+同じ行を対応させるベースラインとEmbedding+動的計画法を同じ評価範囲で比較し、TP/FP/FN、Precision、Recall、F1を出力。分母ゼロはnull。ラベルをvalidation/testに分け、validationで閾値を選び、独立したtestで最終評価する。現在は実データの正解ラベル未作成で、CIは合成テストのみ。LLM評価の定量比較にも人手ラベルを使用する。各評価ファイルのSHA-256（canonical JSON）とchecksの5項目を対応させ、fully_labeled:true、split:"validation"または"test"を指定したrecords配列を用意する。評価ファイルは --evaluation を繰り返して指定できる。
+
+```bash
+python -m pipeline.quality_benchmark --workspace ../english-data-private \
+  --labels /private/path/quality-labels.json \
+  --evaluation /private/path/evaluation.json
+```
+
+failの検出Precision/Recall/F1、モデルがpass/failを回答した割合、回答時の正解率を報告する。unknownは自動的な合格にしない。人間の判断がunknownの項目は分母から除外する。
 
 ## 9. Phase 6: 人間のレビューとGold生成
 
