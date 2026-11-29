@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 from urllib.request import Request, urlopen, ProxyHandler, build_opener, HTTPRedirectHandler
@@ -114,6 +115,8 @@ def main():
     args=p.parse_args()
     if args.limit<1 or args.offset<0: p.error("Invalid limit/offset")
     root=private_workspace(args.workspace)
+    if os.environ.get("OLLAMA_NO_CLOUD")!="1" or "cloud" in args.model.casefold():
+        p.error("Start Ollama in local-only mode (OLLAMA_NO_CLOUD=1), set the same variable in this shell, and use a downloaded local model")
     revision=model_digest(args.model)
     version=api("/api/version")["version"]
     rows=[json.loads(line) for line in Path(args.records).read_text(encoding="utf-8").splitlines() if line.strip()]
