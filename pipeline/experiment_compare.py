@@ -61,7 +61,9 @@ def save_comparison(root,batch_id,labels,groups):
     from pipeline import quality_benchmark, benchmark
     result["code_sha256"]={p.name:digest(p.read_bytes()) for p in (Path(__file__),Path(quality_benchmark.__file__),Path(benchmark.__file__))}
     blob=canonical(result)
-    return put(root,"experiments",digest(blob),"comparison.json",blob)
+    key=digest(blob)
+    put(root,"experiments",key,"labels.json",canonical(labels))
+    return put(root,"experiments",key,"comparison.json",blob)
 
 def label_template(batch):
     return {"batch_id":batch["batch_id"],"split":"validation","fully_labeled":False,
