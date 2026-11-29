@@ -239,6 +239,10 @@ def review(c):
     q=lookup[key]
     r,e=q["record"],q["evaluation"]
     st.text(f"{r['source_ref']['sheet']} / 行 {r['source_ref']['row']}")
+    meta=e["metadata"]
+    if meta.get("mode")=="manual_import":
+        st.text("評価元（申告）: "+meta["provider"]+" / "+meta["model_label"])
+        st.caption("モデルの真正性は未検証。入力と出力の整合性のみ確認済み。")
     left,right=st.columns(2)
     with left:
         st.subheader("元データ")
@@ -345,7 +349,8 @@ def provider_comparison(c):
                 if not HASH.fullmatch(folder.name): continue
                 try:
                     report=json_obj(safe_bytes(c.root,folder/"comparison.json"))
-                    if digest(canonical(report))==folder.name and report["batch_id"]==bid:
+                    if (digest(canonical(report))==folder.name and report["batch_id"]==bid and
+                        digest(safe_bytes(c.root,folder/"labels.json"))==report["labels_sha256"]):
                         reports[folder.name]=report
                 except (ValueError,OSError,KeyError,TypeError): continue
         key=select_artifact(reports,"保存済み比較実験","saved_comparison")
