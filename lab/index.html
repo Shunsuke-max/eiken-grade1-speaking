@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Expression Lab — 英語表現データ処理の公開デモ。合成データのみ。">
+<meta name="color-scheme" content="light">
+<title>Expression Lab | Public demo</title>
+<link rel="stylesheet" href="style.css">
+<script src="demo-data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">メインコンテンツへ</a>
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="#overview"><span class="mark" aria-hidden="true">E<span>·</span></span><span>Expression Lab<small>DATA WORKSPACE</small></span></a>
+<div class="nav-label">WORKSPACE</div>
+<nav id="navigation" aria-label="管理画面">
+<a href="#overview" data-page="overview"><span>01</span> Overview</a>
+<a href="#sources" data-page="sources"><span>02</span> Sources</a>
+<a href="#pipeline" data-page="pipeline"><span>03</span> Pipeline</a>
+<a href="#quality" data-page="quality"><span>04</span> Data Quality</a>
+<a href="#review" data-page="review"><span>05</span> Review Workspace</a>
+<a href="#experiments" data-page="experiments"><span>06</span> Experiment Lab</a>
+<a href="#releases" data-page="releases"><span>07</span> Releases</a>
+</nav>
+<div class="sidebar-bottom">
+<p class="environment"><span></span> PUBLIC DEMO</p>
+<p>実データ・認証情報なし</p>
+<a href="../">英語学習サイトへ ↗</a>
+<a href="https://github.com/Shunsuke-max/eiken-grade1-speaking/pull/4">実装リポジトリ ↗</a>
+</div>
+</aside>
+<main id="content" tabindex="-1">
+<header class="topbar"><span>Expression Lab / <span id="breadcrumb">Overview</span></span><span class="tag">SYNTHETIC DATA</span></header>
+<div class="notice"><strong>公開デモ</strong> 合成データを使った操作体験です。実際の収集・AI推論・GitHub更新は実行しません。操作内容はこのタブのメモリ内だけに保持されます。</div>
+<div id="view" aria-live="polite"></div>
+<footer>Expression Lab · Public interactive prototype <button id="reset" class="quiet">デモを初期化</button></footer>
+</main>
+</div>
+<noscript>このデモにはJavaScriptが必要です。</noscript>
+</body>
+</html>
