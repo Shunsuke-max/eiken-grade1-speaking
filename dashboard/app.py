@@ -56,9 +56,79 @@ def overview(c):
     st.subheader("成果物の観測状況")
     table([{"工程":LABELS[layer],"有効な成果物":len(a[layer]),"状態":"成果物あり" if a[layer] else "未観測"} for layer in LAYERS])
 
+def collection_panel(c):
+    from pipeline.mining import documents,mining_runs,save_mining,promote,known_ids,save_document,collect
+    from pipeline.provider_import import json_obj
+    st.subheader("Expression Mining")
+    st.caption("許可されたRSSの掲載テキストまたは手元の原文・字幕を使用します。記事ページやYouTube動画を自動ダウンロードしません。")
+    registry=st.file_uploader("許可済みソース一覧 JSON",type=["json"],key="mining_registry")
+    confirmed=st.checkbox("取得対象・利用条件・処理許諾を確認しました。",key="mining_rights")
+    if st.button("RSSを取得",disabled=registry is None or not confirmed,key="mining_fetch"):
+        try:
+            report=collect(c.root,json_obj(registry.getvalue())["sources"])
+            table(report)
+        except (ValueError,OSError,KeyError,TypeError):
+            st.error("ソース一覧または利用条件を確認してください。")
+    with st.expander("許可された字幕・記事テキストの取り込み"):
+        source=st.file_uploader("ソース定義JSON（1件）",type=["json"],key="document_source")
+        location=st.text_input("原文のURL",key="document_url")
+        title=st.text_input("タイトル",key="document_title")
+        document=st.file_uploader("取得権限のあるUTF-8テキスト",type=["txt"],key="document_text")
+        allowed=st.checkbox("原文の処理・保存が許可されていることを確認しました。",key="document_allowed")
+        if st.button("原文を取り込む",disabled=not allowed or source is None or document is None or not location,key="document_import"):
+            try:
+                key=save_document(c.root,json_obj(source.getvalue()),location,title,document.getvalue().decode("utf-8"))
+                st.success("保存: "+short(key))
+            except (ValueError,OSError,KeyError,TypeError):
+                st.error("原文の取り込みに失敗しました。")
+    try:
+        docs=documents(c.root)
+        st.metric("原文バージョン数",len(docs))
+        table([{"ID":short(k),"ソース":v["source"]["id"],"タイトル":v["title"],"URL":v["url"],"権利":v["source"]["rights"]} for k,v in docs.items()])
+        if st.button("表現候補を抽出",disabled=not docs,key="mining_execute"):
+            save_mining(c.root)
+        runs=mining_runs(c.root)
+        key=select_artifact(runs,"表現抽出の成果物","mining_run")
+        if not key: return
+        candidates=runs[key]["candidates"]
+        known=known_ids(c.root)
+        table([{"表現":x["phrase"],"異なるURL数":x["document_count"],"出現記録数":x["occurrence_count"],
+                "パターン一致":x["pattern_match"],"状態":"取り込み済み" if x["id"] in known else "候補"} for x in candidates])
+        fresh={x["id"]:x for x in candidates if x["id"] not in known}
+        selected=st.multiselect("未取り込み候補",list(fresh),format_func=lambda k:fresh[k]["phrase"],key="mining_select:"+key,max_selections=100)
+        if selected:
+            cid=st.selectbox("出典の確認",selected,format_func=lambda k:fresh[k]["phrase"],key="mining_evidence:"+key)
+            table([{"URL":docs[e["document_id"]]["url"],"文字位置":e["start"],"表現":docs[e["document_id"]]["text"][e["start"]:e["end"]]}
+                   for e in fresh[cid]["evidence"]])
+        accepted=st.checkbox("選択候補を確認し、未承認データとして処理に追加します。",key="mining_promote:"+key)
+        if st.button("Bronzeへ取り込む",disabled=not accepted or not selected,key="mining_promote"):
+            path=promote(c.root,key,selected,True)
+            st.success("Bronzeを作成しました: "+short(path.parent.name)+"。Pipeline画面でクリーニングしてください。")
+        st.caption("抽出順位はルールと頻度に基づく候補です。言語品質は未検証。出現記録数には原文の改訂版が含まれます。")
+    except (ValueError,OSError,KeyError,TypeError):
+        st.error("収集・抽出成果物を読み込めません。整合性を確認してください。")
+
+def gold_panel(c):
+    from dashboard.gold_service import prepare
+    from pipeline.provider_import import json_obj
+    st.subheader("公開候補の生成（ローカルのみ）")
+    base=st.file_uploader("現在の公開データ conversation.json",type=["json"],key="gold_base")
+    approvals={k:r for k,r in c.artifacts["reviews"].items() if r["decision"]=="approve"}
+    selected=st.multiselect("追加する承認済み表現",list(approvals),format_func=lambda k:approvals[k]["candidate"]["phrase"]+" · "+short(k),key="gold_select")
+    confirmed=st.checkbox("公開ベースが最新であること、選択した表現の権利・個人情報・承認内容を確認しました。",key="gold_confirm")
+    if st.button("Gold候補を生成",disabled=base is None or not selected or not confirmed,key="gold_prepare"):
+        try:
+            path=prepare(c.root,json_obj(base.getvalue()),selected,True)
+            st.success("ローカル候補を保存: "+short(path.parent.name)+"。再読み込みして確認してください。")
+        except (ValueError,OSError,KeyError,TypeError):
+            st.error("公開候補を生成できません。重複・レビュー競合・ベースの整合性を確認してください。")
+    st.caption("公開・GitHubへのpush・マージは実行しません。合成デモを公開しないでください。")
+
 def sources(c):
     st.header("Sources")
-    st.caption("保存済みスナップショットの一覧。RSS・YouTubeの自動収集はまだ接続されていません。")
+    collection_panel(c)
+    st.divider()
+    st.caption("保存済みスナップショットの一覧。取得済みのスナップショットを確認できます。")
     key=select_artifact(c.artifacts["bronze"],"入力スナップショット","source_snapshot")
     if key:
         payload=c.artifacts["bronze"][key]
@@ -457,6 +527,8 @@ def experiments(c):
 
 def releases(c):
     st.header("Releases")
+    gold_panel(c)
+    st.divider()
     st.caption("ローカルで生成したGold公開候補。GitHubへの公開状態ではありません。")
     key=select_artifact(c.artifacts["gold"],"Gold候補","gold")
     if not key: return
