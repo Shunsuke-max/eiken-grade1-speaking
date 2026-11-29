@@ -212,6 +212,8 @@ def main():
     except (OSError,ValueError):
         st.error("作業ディレクトリを読み込めません。リポジトリ外の既存の専用ディレクトリを指定してください。")
         return
+    if any(s["source"]=="synthetic" for s in catalog.artifacts["bronze"].values()):
+        st.warning("合成デモを含む作業領域です。モデルの実測性能・実データの収集状況ではありません。")
     if catalog.errors:
         st.warning(f"{len(catalog.errors)} 件の不完全・不整合な成果物を除外しました。")
         with st.expander("除外の概要"):
