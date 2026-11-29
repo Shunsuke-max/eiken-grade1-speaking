@@ -6,7 +6,8 @@
  const voice=$("speech-voice"), rate=$("speech-rate"), status=$("speech-status"), stopButton=$("speech-stop");
  let active=null, utterance=null, generation=0, voices=[], timer=null;
  let saved={};try{saved=JSON.parse(localStorage.getItem("expression-audio-v1")||"{}")||{};}catch{}
- const preferences=()=>{try{localStorage.setItem("expression-audio-v1",JSON.stringify({voice:voice.value,rate:rate.value}));}catch{}};
+ let preferredVoice=typeof saved.voice==="string"?saved.voice:"auto";
+ const preferences=()=>{try{localStorage.setItem("expression-audio-v1",JSON.stringify({voice:preferredVoice,rate:rate.value}));}catch{}};
  const sayStatus=text=>{status.textContent=text;};
  function finish(message=""){
   clearTimeout(timer);timer=null;
@@ -21,7 +22,7 @@
  }
  function refreshVoices(){
   if(!supported)return;
-  const chosen=voice.value||saved.voice||"auto";
+  const chosen=preferredVoice;
   try{voices=synth.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang));}catch{voices=[];}
   voice.replaceChildren(new Option("自動（英語）","auto"));
   const seen=new Set();
@@ -70,7 +71,7 @@
  if(["0.75","0.85","1","1.15"].includes(saved.rate))rate.value=saved.rate;
  if(supported){refreshVoices();if(saved.voice&&[...voice.options].some(o=>o.value===saved.voice))voice.value=saved.voice;
   if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",refreshVoices);
-  voice.addEventListener("change",()=>{stop();saved.voice=voice.value;preferences();});
+  voice.addEventListener("change",()=>{stop();preferredVoice=voice.value;preferences();});
   rate.addEventListener("change",()=>{stop();preferences();});
   stopButton.addEventListener("click",()=>stop("停止しました。"));
   document.addEventListener("click",event=>{
