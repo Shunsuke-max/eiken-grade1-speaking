@@ -1,6 +1,6 @@
-# Expression Lab — ローカル管理ダッシュボード v0.3
+# Expression Lab — ローカル管理ダッシュボード v0.4
 
-既存のPhase 1〜6が生成した成果物を読み込む、学習者向けWebアプリとは独立した管理画面。成果物閲覧に加え、SQLiteによるジョブ登録・状態管理・専用ワーカーでの実行に対応。レビュー編集・承認・却下にも対応。定期収集と公開は次段階とする。JSONを正本とし、同じデータを重複保存しない。
+既存のPhase 1〜6が生成した成果物を読み込む、学習者向けWebアプリとは独立した管理画面。成果物閲覧に加え、SQLiteによるジョブ登録・状態管理・専用ワーカーでの実行に対応。レビュー編集・承認・却下、外部AI評価のJSON取り込み、共通人手ラベルでの比較にも対応。定期収集と公開は次段階とする。JSONを正本とし、同じデータを重複保存しない。
 
 ## セットアップ（Mac / Python 3.12推奨）
 
@@ -71,7 +71,7 @@ CIでは合成データのみ使用。実データ・認証情報・モデルは
 ## 次のステップ
 
 1. 実データの読み込みとブラウザ上での操作確認。
-2. ベンチマークの実行管理・複数モデルの比較。
+2. 公式Sign in with ChatGPTの認証・推論接続試験、比較条件の拡張、評価用データの作成。
 3. 許可済みソースの収集とChatGPT/Codex運用支援を追加する。
 
 
@@ -146,3 +146,47 @@ python -m dashboard --workspace ../expression-lab-review-demo
 ```
 
 Review Workspace で「承認」または「却下」を選ぶ。合成デモを実データと混ぜない。承認しても公開されない。実データで利用する際は、出典・権利・個人情報を確認したうえで判断する。
+
+
+## ローカルLLMなしで評価する（v0.4）
+
+Experiment Labの「外部AI評価」を使用する。Ollama・GPU・APIキーは不要。Pythonの前処理・整合性検証は従来どおりローカルで行う。
+
+1. Silver実行と対象範囲（1〜50件）を選択。
+2. 出典・利用条件・個人情報・機密情報を確認。明示的な確認後に評価依頼JSONを準備・ダウンロード。
+3. ChatGPT等に自分で添付し、次の指示を送る。
+
+> 添付したevaluation-request.jsonのinstructions、result_schema、categoriesを厳守し、各recordsを評価してください。batch_id、record_id、source_sha256を正確にコピーし、指定の応答オブジェクトをJSONファイルとして返してください。追加・省略・公開・ファイルの変更は行わないでください。
+
+4. 戻されたJSONを保存し、評価元と実際に確認できるモデル名（不明ならunknown）を入力して取り込む。
+5. Review Workspaceで評価と候補を確認し、人間が承認する。
+
+JSONは原文、訳、種類、入力ハッシュのみを含み、元シート名・行番号・認証情報は自動的に付加しない。ただし英文・訳自体の機密性は自動判定しない。外部サービスへの送信は利用者の操作と判断に委ねる。ChatGPTのサブスクリプションは利用上限があり、無制限のAPIではない。取り込み機能自体にはネットワーク通信もAPI料金もない。
+
+CLIでも利用可能。
+
+```bash
+python -m pipeline.provider_import --workspace ../english-data-private export \
+  --run-id SILVER_RUN_ID --offset 0 --limit 10 --confirm-transfer \
+  > ../evaluation-request.json
+
+python -m pipeline.provider_import --workspace ../english-data-private import \
+  --batch-id BATCH_ID --response ../evaluation-response.json \
+  --provider chatgpt --model unknown --confirm-provenance
+```
+
+出力ファイルはリポジトリの外に置くこと。応答はバッチIDと全レコードID、入力ハッシュ、評価スキーマを検証する。入力が改変された場合や一部の結果がない場合は拒否する。全件検証後に不変の評価成果物を個別保存するため、ディスク障害等で途中まで書かれた場合は同じ応答を再取り込みする。別の応答は別の評価成果物として保存する。プロンプト変更後は新しいバッチを作成する。
+
+### Codexと公式OAuth
+
+Codexへも同じ依頼JSONを手動で渡せる。必要な場合にのみ、非機密の評価依頼だけを置いた専用作業領域でCodexを利用する。元リポジトリや秘密情報へのアクセスを与える必要はない。自動のCodex CLI実行、Sign in with ChatGPTのOAuth、OpenAI APIはまだ接続していない。ChatGPTアカウントの認証情報・トークンを転用したり、非公式エンドポイントを利用したりしない。将来は公式仕様 https://developers.openai.com/siwc/quickstart と https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference を参照し、利用権限と対象プランを検証する。有料APIへの自動切替はしない。
+
+従来のOllamaは任意で利用可能。共通のevaluation.json契約に基づき、既存のレビューと公開候補生成を再利用する。外部評価を選んでもローカルの正規化・アラインメント処理は停止しない。自動の利用上限・認証状態管理は未実装。
+
+### Experiment Labの比較
+
+同じ依頼JSONを複数の評価元に渡し、それぞれを取り込む。評価ファイルからバッチ・評価元・モデルラベル・応答ハッシュでグループを構成。テンプレートをダウンロードし、**元の英文・訳・文脈**に対する各検査項目の正解を人間が記入する。生成された候補自体の評価と混同しない。fully_labeledをtrueにするのは全行を確認した場合のみ。splitはvalidationまたはtest。未知のラベルはunknownとする。
+
+比較には全く同じレコード・入力ハッシュ・バッチ・人手ラベルを必要とする。各条件についてprecision、recall、F1、coverage、accuracy_when_decided、誤検出・見逃し・判断保留を出力する。評価元・モデル名は利用者申告で、認証済みモデルIDではない。推論時間・トークン・費用は計測していないため表示しない。比較結果は `experiments/<hash>/comparison.json` に保存する。従来のアラインメントの評価と別に扱い、実測結果がない場合は空状態を表示する。
+
+次の課題は、実データの独立人手ラベル、候補自体の品質評価、閾値探索、実際の公式認証接続試験である。
