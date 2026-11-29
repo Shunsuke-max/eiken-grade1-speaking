@@ -4,7 +4,7 @@
 
 ## Collections
 
-- 実践会話: 48表現、48の対話例、8カテゴリー。相づち、質問、聞き返し、提案、研究説明など。
+- 実践会話: 108表現、168の対話例、10カテゴリー。相づち、質問、聞き返し、提案、研究説明、感情、句動詞など。類似表現の比較グループ8件。
 - 英検1級・議論: 既存の300表現、900例文、30カテゴリー。元の番号・日本語訳・優先表現・補足を維持。
 
 ## Architecture
@@ -29,6 +29,7 @@ scripts/
 categories は id と label。records は id、category、phrase、meaning、examples を必須とする。
 examples の en と ja は必須、question（相手の発言）、highlights（強調箇所）は任意。
 usage（使い方）、register（casual / neutral / polite）、priority（優先表現）、practice（cue / partner / answer）を任意で保持する。
+conversation.json の comparisonGroups は id、label、intent、members（expressionId と distinction）を持つ。メンバーは既存表現のIDを参照する。比較データは現在のUIでは専用表示していない。
 IDは削除後も再利用しない。練習記録のキーは collection:id。英文は実際の場面に合わせた自然な応答を優先し、訳語の機械的な対応にこだわらない。
 
 ## Run
