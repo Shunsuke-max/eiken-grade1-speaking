@@ -16,6 +16,7 @@ self.onmessage=async({data:m})=>{
  const post=(type,extra={})=>self.postMessage({id,type,...extra});
  try{
   if(!Array.isArray(m.parts)||m.parts.length<1||m.parts.length>2||m.parts.some(p=>typeof p.text!=="string"||!p.text.trim()||p.text.length>2000||!VOICES.has(p.voice)))throw Error("Invalid request");
+  const loadStarted=performance.now(),cold=!model;
   if(!model){
    post("progress",{message:"AI音声モデルを読み込み中（初回はダウンロード）"});
    const {KokoroTTS}=await import(LIB);
@@ -23,6 +24,7 @@ self.onmessage=async({data:m})=>{
     if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{message:"モデルファイルを取得中 "+Math.round(p.progress)+"%"});
    }});
   }
+  const loadMs=cold?performance.now()-loadStarted:0;
   const started=performance.now(), chunks=[];let rate=0;
   for(const p of m.parts){
    post("progress",{message:"AI音声を生成中…"});
@@ -33,7 +35,7 @@ self.onmessage=async({data:m})=>{
   }
   const joined=new Float32Array(chunks.reduce((n,c)=>n+c.length,0));let offset=0;
   for(const c of chunks){joined.set(c,offset);offset+=c.length;}
-  post("result",{blob:wav(joined,rate),duration:joined.length/rate,elapsed:performance.now()-started});
- }catch(e){post("error",{message:"AI音声の読み込みまたは生成に失敗しました。標準音声に切り替えられます。"});model=null;}
+  post("result",{blob:wav(joined,rate),duration:joined.length/rate,elapsed:performance.now()-started,loadMs,cold,backend:"wasm",dtype:"q8"});
+ }catch(e){console.error("Kokoro inference failed",e?.name,e?.message);post("error",{message:"AI音声の読み込みまたは生成に失敗しました。標準音声に切り替えられます。"});model=null;}
  finally{busy=false;}
 };
