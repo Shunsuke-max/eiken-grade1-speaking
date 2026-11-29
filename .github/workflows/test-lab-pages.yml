@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check lab/app.js && node --check lab/demo-data.js && node --check assets/app.js && node --check assets/speech.js
+      - run: node --check lab/app.js && node --check lab/demo-data.js && node --check assets/app.js && node --check assets/speech.js && node --check assets/kokoro.js && node --check assets/kokoro-worker.mjs
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: |
