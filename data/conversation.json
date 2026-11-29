@@ -33,6 +33,14 @@
     {
       "id": "collaboration",
       "label": "共同作業・国際交流"
+    },
+    {
+      "id": "emotions",
+      "label": "感情・感想・共感"
+    },
+    {
+      "id": "phrasal-verbs",
+      "label": "句動詞・会話のチャンク"
     }
   ],
   "records": [
@@ -994,6 +1002,1506 @@
         "cue": "そこから先はその時点で考えましょう。",
         "partner": "Should we decide the entire plan now?",
         "answer": "Let's run a small test first and take it from there."
+      }
+    },
+    {
+      "id": "c049",
+      "category": "reactions",
+      "phrase": "I see.",
+      "meaning": "なるほど、そうなんですね。",
+      "register": "neutral",
+      "usage": "情報を理解したことを示す。That makes sense. と違い、納得や同意までは含まない。",
+      "examples": [
+        {
+          "question": "The lab is closed on Mondays.",
+          "en": "I see. I'll come on Tuesday, then.",
+          "ja": "なるほど。では火曜日に来ます。"
+        },
+        {
+          "question": "I grew up near the coast.",
+          "en": "I see. Is that why you like swimming?",
+          "ja": "そうなんだ。それで水泳が好きなの？"
+        }
+      ],
+      "practice": {
+        "cue": "なるほど、そうなんですね。",
+        "partner": "The lab is closed on Mondays.",
+        "answer": "I see. I'll come on Tuesday, then."
+      }
+    },
+    {
+      "id": "c050",
+      "category": "reactions",
+      "phrase": "Got it.",
+      "meaning": "了解、分かりました。",
+      "register": "casual",
+      "usage": "指示や具体的な情報を把握したとき。改まった応答なら Understood. も選べる。",
+      "examples": [
+        {
+          "question": "Send me the PDF, not the Word file.",
+          "en": "Got it. I'll send it now.",
+          "ja": "了解。今送るね。"
+        },
+        {
+          "question": "The entrance is around the back.",
+          "en": "Got it. Thanks!",
+          "ja": "分かった。ありがとう！"
+        }
+      ],
+      "practice": {
+        "cue": "了解、分かりました。",
+        "partner": "Send me the PDF, not the Word file.",
+        "answer": "Got it. I'll send it now."
+      }
+    },
+    {
+      "id": "c051",
+      "category": "reactions",
+      "phrase": "I get where you're coming from.",
+      "meaning": "そう考える背景は分かります。",
+      "register": "neutral",
+      "usage": "相手の立場や経験に理解を示す。必ずしも賛成を意味しない。",
+      "examples": [
+        {
+          "question": "I'm nervous about sharing unfinished work.",
+          "en": "I get where you're coming from. It can feel uncomfortable.",
+          "ja": "そう思うのも分かる。抵抗を感じることもあるよね。"
+        },
+        {
+          "question": "I'd rather not rush into a decision.",
+          "en": "I get where you're coming from.",
+          "ja": "そう考える背景は分かります。"
+        }
+      ],
+      "practice": {
+        "cue": "そう考える背景は分かります。",
+        "partner": "I'm nervous about sharing unfinished work.",
+        "answer": "I get where you're coming from. It can feel uncomfortable."
+      }
+    },
+    {
+      "id": "c052",
+      "category": "reactions",
+      "phrase": "I'm with you on that.",
+      "meaning": "その点は同感です。",
+      "register": "neutral",
+      "usage": "相手の意見に賛成するとき。I see. より明確に同意する。",
+      "examples": [
+        {
+          "question": "We should prioritize quality over speed.",
+          "en": "I'm with you on that.",
+          "ja": "その点は同感です。"
+        },
+        {
+          "question": "I think we need more time to test it.",
+          "en": "I'm with you on that. Let's extend the deadline.",
+          "ja": "同感です。締切を延ばしましょう。"
+        }
+      ],
+      "practice": {
+        "cue": "その点は同感です。",
+        "partner": "We should prioritize quality over speed.",
+        "answer": "I'm with you on that."
+      }
+    },
+    {
+      "id": "c053",
+      "category": "reactions",
+      "phrase": "Tell me about it.",
+      "meaning": "本当にそうだよね。",
+      "register": "casual",
+      "usage": "共通の不満や苦労への強い共感。文字どおり詳しく話してという意味になる文脈もある。",
+      "examples": [
+        {
+          "question": "Finding an apartment is exhausting.",
+          "en": "Tell me about it. I've been looking for weeks.",
+          "ja": "本当にね。私も何週間も探してるよ。"
+        },
+        {
+          "question": "The last train is always packed.",
+          "en": "Tell me about it. I take it every day.",
+          "ja": "本当にそう。毎日乗ってるから分かるよ。"
+        }
+      ],
+      "practice": {
+        "cue": "本当にそうだよね。",
+        "partner": "Finding an apartment is exhausting.",
+        "answer": "Tell me about it. I've been looking for weeks."
+      }
+    },
+    {
+      "id": "c054",
+      "category": "reactions",
+      "phrase": "That's a relief.",
+      "meaning": "それは安心しました。",
+      "register": "neutral",
+      "usage": "心配が解消したとき。喜び一般ではなく安堵を表す。",
+      "examples": [
+        {
+          "question": "Your submission went through successfully.",
+          "en": "That's a relief. I thought I'd missed the deadline.",
+          "ja": "安心しました。締切に間に合わなかったかと思っていました。"
+        },
+        {
+          "question": "The test results came back normal.",
+          "en": "That's a relief.",
+          "ja": "それは安心した。"
+        }
+      ],
+      "practice": {
+        "cue": "それは安心しました。",
+        "partner": "Your submission went through successfully.",
+        "answer": "That's a relief. I thought I'd missed the deadline."
+      }
+    },
+    {
+      "id": "c055",
+      "category": "follow-up",
+      "phrase": "What made you decide to …?",
+      "meaning": "どうして…しようと決めたの？",
+      "register": "neutral",
+      "usage": "具体的な意思決定の理由を聞く。What got you into …? は関心のきっかけを聞く。",
+      "examples": [
+        {
+          "question": "I'm switching to a different research topic.",
+          "en": "What made you decide to switch?",
+          "ja": "どうして研究テーマを変えることにしたの？"
+        },
+        {
+          "question": "I'm going to study abroad next year.",
+          "en": "What made you decide to study abroad?",
+          "ja": "どうして留学しようと決めたの？"
+        }
+      ],
+      "practice": {
+        "cue": "どうして…しようと決めたの？",
+        "partner": "I'm switching to a different research topic.",
+        "answer": "What made you decide to switch?"
+      }
+    },
+    {
+      "id": "c056",
+      "category": "follow-up",
+      "phrase": "How's … coming along?",
+      "meaning": "…はどんな調子で進んでる？",
+      "register": "neutral",
+      "usage": "進行中の作業や準備の進捗を自然に尋ねる。",
+      "examples": [
+        {
+          "question": "I've been working on my thesis lately.",
+          "en": "How's it coming along?",
+          "ja": "どんな調子で進んでる？"
+        },
+        {
+          "question": "We started building the prototype last week.",
+          "en": "How's the prototype coming along?",
+          "ja": "試作品の進み具合はどう？"
+        }
+      ],
+      "practice": {
+        "cue": "…はどんな調子で進んでる？",
+        "partner": "I've been working on my thesis lately.",
+        "answer": "How's it coming along?"
+      }
+    },
+    {
+      "id": "c057",
+      "category": "follow-up",
+      "phrase": "What do you mean by …?",
+      "meaning": "…というのはどういう意味？",
+      "register": "neutral",
+      "usage": "相手が使った言葉の定義や具体的な意味を尋ねる。強い口調だと詰問になる。",
+      "examples": [
+        {
+          "question": "The design needs to be more intuitive.",
+          "en": "What do you mean by intuitive?",
+          "ja": "直感的というのは具体的にどういう意味ですか？"
+        },
+        {
+          "question": "It wasn't a fair comparison.",
+          "en": "What do you mean by fair in this case?",
+          "ja": "この場合、公平というのはどういう意味ですか？"
+        }
+      ],
+      "practice": {
+        "cue": "…というのはどういう意味？",
+        "partner": "The design needs to be more intuitive.",
+        "answer": "What do you mean by intuitive?"
+      }
+    },
+    {
+      "id": "c058",
+      "category": "follow-up",
+      "phrase": "Can you give me an example?",
+      "meaning": "具体例を挙げてもらえますか？",
+      "register": "neutral",
+      "usage": "抽象的な話を具体化したいとき。",
+      "examples": [
+        {
+          "question": "Some users find the instructions confusing.",
+          "en": "Can you give me an example?",
+          "ja": "具体例を挙げてもらえますか？"
+        },
+        {
+          "question": "There are several ways to use this expression.",
+          "en": "Can you give me an example?",
+          "ja": "例を一つ教えてもらえますか？"
+        }
+      ],
+      "practice": {
+        "cue": "具体例を挙げてもらえますか？",
+        "partner": "Some users find the instructions confusing.",
+        "answer": "Can you give me an example?"
+      }
+    },
+    {
+      "id": "c059",
+      "category": "follow-up",
+      "phrase": "What happened next?",
+      "meaning": "その後どうなったの？",
+      "register": "neutral",
+      "usage": "話の続きを促す。出来事を順に聞き出す。",
+      "examples": [
+        {
+          "question": "I realized I'd left my passport at home.",
+          "en": "What happened next?",
+          "ja": "その後どうなったの？"
+        },
+        {
+          "question": "We tried a different approach to the experiment.",
+          "en": "What happened next?",
+          "ja": "その後どうなったんですか？"
+        }
+      ],
+      "practice": {
+        "cue": "その後どうなったの？",
+        "partner": "I realized I'd left my passport at home.",
+        "answer": "What happened next?"
+      }
+    },
+    {
+      "id": "c060",
+      "category": "follow-up",
+      "phrase": "Out of curiosity, …?",
+      "meaning": "ちょっと気になったのですが、…？",
+      "register": "neutral",
+      "usage": "純粋な興味から質問することを示す。個人的な質問への同意を保証する表現ではない。",
+      "examples": [
+        {
+          "question": "I've been using Linux for years.",
+          "en": "Out of curiosity, what made you choose it?",
+          "ja": "ちょっと気になったんだけど、なぜLinuxを選んだの？"
+        },
+        {
+          "question": "We switched to a smaller model.",
+          "en": "Out of curiosity, how much faster is it?",
+          "ja": "少し気になったのですが、どれくらい速くなったんですか？"
+        }
+      ],
+      "practice": {
+        "cue": "ちょっと気になったのですが、…？",
+        "partner": "I've been using Linux for years.",
+        "answer": "Out of curiosity, what made you choose it?"
+      }
+    },
+    {
+      "id": "c061",
+      "category": "repair",
+      "phrase": "I'm not sure I follow.",
+      "meaning": "ちょっと話についていけていません。",
+      "register": "neutral",
+      "usage": "説明や論理が理解できないとき。聞こえなかった場合は I didn't catch that. が適切。",
+      "examples": [
+        {
+          "question": "We use the output as the input to the next step.",
+          "en": "I'm not sure I follow. Could you explain why?",
+          "ja": "ちょっと理解できていません。理由を説明してもらえますか？"
+        },
+        {
+          "question": "The dates are different because of the reporting period.",
+          "en": "I'm not sure I follow. Which date counts?",
+          "ja": "少し分かりません。どの日付が基準ですか？"
+        }
+      ],
+      "practice": {
+        "cue": "ちょっと話についていけていません。",
+        "partner": "We use the output as the input to the next step.",
+        "answer": "I'm not sure I follow. Could you explain why?"
+      }
+    },
+    {
+      "id": "c062",
+      "category": "repair",
+      "phrase": "Could you say that again?",
+      "meaning": "もう一度言っていただけますか？",
+      "register": "polite",
+      "usage": "聞き取れなかった発言の繰り返しを丁寧に依頼する。",
+      "examples": [
+        {
+          "question": "The confirmation code is seven four nine two.",
+          "en": "Could you say that again?",
+          "ja": "もう一度言っていただけますか？"
+        },
+        {
+          "question": "I'll meet you by the east entrance.",
+          "en": "Could you say that again? The east entrance?",
+          "ja": "もう一度お願いします。東口ですか？"
+        }
+      ],
+      "practice": {
+        "cue": "もう一度言っていただけますか？",
+        "partner": "The confirmation code is seven four nine two.",
+        "answer": "Could you say that again?"
+      }
+    },
+    {
+      "id": "c063",
+      "category": "repair",
+      "phrase": "If I understand you correctly, …",
+      "meaning": "私の理解が正しければ、…",
+      "register": "polite",
+      "usage": "長い説明を自分の言葉で要約し認識を確認する。",
+      "examples": [
+        {
+          "question": "The changes only affect new accounts.",
+          "en": "If I understand you correctly, existing users aren't affected.",
+          "ja": "私の理解が正しければ、既存の利用者には影響しないのですね。"
+        },
+        {
+          "question": "We need a draft, not a final version.",
+          "en": "If I understand you correctly, it doesn't have to be polished yet.",
+          "ja": "理解が正しければ、まだ完成度を高めなくてもよいのですね。"
+        }
+      ],
+      "practice": {
+        "cue": "私の理解が正しければ、…",
+        "partner": "The changes only affect new accounts.",
+        "answer": "If I understand you correctly, existing users aren't affected."
+      }
+    },
+    {
+      "id": "c064",
+      "category": "repair",
+      "phrase": "How should I put it?",
+      "meaning": "どう言えばいいかな。",
+      "register": "casual",
+      "usage": "言葉を選びながら発言を組み立てるとき。",
+      "examples": [
+        {
+          "question": "What didn't you like about the film?",
+          "en": "How should I put it? It felt a bit predictable.",
+          "ja": "どう言えばいいかな。少し展開が読める感じだった。"
+        },
+        {
+          "question": "Why doesn't the idea appeal to you?",
+          "en": "How should I put it? Something feels missing.",
+          "ja": "どう言えばいいかな。何かが足りない感じなんだ。"
+        }
+      ],
+      "practice": {
+        "cue": "どう言えばいいかな。",
+        "partner": "What didn't you like about the film?",
+        "answer": "How should I put it? It felt a bit predictable."
+      }
+    },
+    {
+      "id": "c065",
+      "category": "repair",
+      "phrase": "That's not quite what I meant.",
+      "meaning": "少し意図と違います。",
+      "register": "neutral",
+      "usage": "誤解を穏やかに修正する。not quite が否定を和らげる。",
+      "examples": [
+        {
+          "question": "So you want to remove the entire feature?",
+          "en": "That's not quite what I meant. I just want to simplify it.",
+          "ja": "少し違います。単純化したいだけです。"
+        },
+        {
+          "question": "You're saying we should stop collecting data?",
+          "en": "That's not quite what I meant. We should collect better data.",
+          "ja": "そういう意味ではありません。より良いデータを集めるべきです。"
+        }
+      ],
+      "practice": {
+        "cue": "少し意図と違います。",
+        "partner": "So you want to remove the entire feature?",
+        "answer": "That's not quite what I meant. I just want to simplify it."
+      }
+    },
+    {
+      "id": "c066",
+      "category": "repair",
+      "phrase": "Let me think for a moment.",
+      "meaning": "少し考えさせてください。",
+      "register": "neutral",
+      "usage": "即答が難しい質問で考える時間を確保する。Give me a second. より落ち着いた響き。",
+      "examples": [
+        {
+          "question": "What would you change about the project?",
+          "en": "Let me think for a moment.",
+          "ja": "少し考えさせてください。"
+        },
+        {
+          "question": "Which explanation is more likely?",
+          "en": "Let me think for a moment. I'd need to compare the evidence.",
+          "ja": "少し考えさせてください。証拠を比較する必要があります。"
+        }
+      ],
+      "practice": {
+        "cue": "少し考えさせてください。",
+        "partner": "What would you change about the project?",
+        "answer": "Let me think for a moment."
+      }
+    },
+    {
+      "id": "c067",
+      "category": "opinions",
+      "phrase": "I'm not so sure about that.",
+      "meaning": "それについては少し疑問です。",
+      "register": "neutral",
+      "usage": "相手の主張への軽い留保。I'm not entirely convinced. は根拠に納得していないことをより明確に示す。",
+      "examples": [
+        {
+          "question": "Everyone will prefer the new design.",
+          "en": "I'm not so sure about that. We should ask them first.",
+          "ja": "それはどうかな。まず利用者に聞いた方がいい。"
+        },
+        {
+          "question": "It should only take an hour.",
+          "en": "I'm not so sure about that.",
+          "ja": "それほど早く済むかは少し疑問です。"
+        }
+      ],
+      "practice": {
+        "cue": "それについては少し疑問です。",
+        "partner": "Everyone will prefer the new design.",
+        "answer": "I'm not so sure about that. We should ask them first."
+      }
+    },
+    {
+      "id": "c068",
+      "category": "opinions",
+      "phrase": "That's one way of looking at it.",
+      "meaning": "それも一つの見方ですね。",
+      "register": "neutral",
+      "usage": "別の視点があり得ることを示す。同意とも反対とも限らず口調に注意。",
+      "examples": [
+        {
+          "question": "The failure was a complete waste of time.",
+          "en": "That's one way of looking at it, but we learned a lot.",
+          "ja": "それも一つの見方だけど、多くを学べたよ。"
+        },
+        {
+          "question": "A cheaper tool is always the better option.",
+          "en": "That's one way of looking at it. What about maintenance?",
+          "ja": "そういう見方もありますね。保守についてはどうですか？"
+        }
+      ],
+      "practice": {
+        "cue": "それも一つの見方ですね。",
+        "partner": "The failure was a complete waste of time.",
+        "answer": "That's one way of looking at it, but we learned a lot."
+      }
+    },
+    {
+      "id": "c069",
+      "category": "opinions",
+      "phrase": "My concern is that …",
+      "meaning": "私が懸念しているのは…です。",
+      "register": "neutral",
+      "usage": "問題点を具体化して述べる。個人攻撃ではなく懸念の対象を示す。",
+      "examples": [
+        {
+          "question": "Let's release the feature today.",
+          "en": "My concern is that we haven't tested it on mobile.",
+          "ja": "懸念はスマホでまだ試していないことです。"
+        },
+        {
+          "question": "We could increase the workload.",
+          "en": "My concern is that people are already stretched thin.",
+          "ja": "懸念は皆がすでに手いっぱいなことです。"
+        }
+      ],
+      "practice": {
+        "cue": "私が懸念しているのは…です。",
+        "partner": "Let's release the feature today.",
+        "answer": "My concern is that we haven't tested it on mobile."
+      }
+    },
+    {
+      "id": "c070",
+      "category": "opinions",
+      "phrase": "I'm open to …",
+      "meaning": "…も前向きに検討できます。",
+      "register": "neutral",
+      "usage": "別案に対して柔軟な姿勢を示す。open to の後は名詞・動名詞。",
+      "examples": [
+        {
+          "question": "Would you consider a different approach?",
+          "en": "I'm open to trying something new.",
+          "ja": "新しい方法を試すことも考えています。"
+        },
+        {
+          "question": "We could change the meeting format.",
+          "en": "I'm open to suggestions.",
+          "ja": "提案は歓迎です。"
+        }
+      ],
+      "practice": {
+        "cue": "…も前向きに検討できます。",
+        "partner": "Would you consider a different approach?",
+        "answer": "I'm open to trying something new."
+      }
+    },
+    {
+      "id": "c071",
+      "category": "opinions",
+      "phrase": "I wouldn't go that far.",
+      "meaning": "そこまで言うつもりはありません。",
+      "register": "neutral",
+      "usage": "相手の極端な解釈や主張を控えめに否定する。",
+      "examples": [
+        {
+          "question": "So you think the whole method is useless?",
+          "en": "I wouldn't go that far. It has some limitations.",
+          "ja": "そこまでは言いません。いくつか限界があるだけです。"
+        },
+        {
+          "question": "You're saying nobody should use social media?",
+          "en": "I wouldn't go that far.",
+          "ja": "そこまで言うつもりはありません。"
+        }
+      ],
+      "practice": {
+        "cue": "そこまで言うつもりはありません。",
+        "partner": "So you think the whole method is useless?",
+        "answer": "I wouldn't go that far. It has some limitations."
+      }
+    },
+    {
+      "id": "c072",
+      "category": "opinions",
+      "phrase": "As far as I can tell, …",
+      "meaning": "私に分かる範囲では、…",
+      "register": "neutral",
+      "usage": "手元の情報からの判断であり、断定ではないことを示す。",
+      "examples": [
+        {
+          "question": "Is the server running properly?",
+          "en": "As far as I can tell, everything is working.",
+          "ja": "私が確認できる範囲では、すべて動作しています。"
+        },
+        {
+          "question": "Did the change affect the results?",
+          "en": "As far as I can tell, it made little difference.",
+          "ja": "私が見た限り、ほとんど影響していません。"
+        }
+      ],
+      "practice": {
+        "cue": "私に分かる範囲では、…",
+        "partner": "Is the server running properly?",
+        "answer": "As far as I can tell, everything is working."
+      }
+    },
+    {
+      "id": "c073",
+      "category": "requests",
+      "phrase": "Could you do me a favor?",
+      "meaning": "お願いを聞いてもらえますか？",
+      "register": "neutral",
+      "usage": "具体的な依頼に入る前の前置き。相手が断れる余地を残す。",
+      "examples": [
+        {
+          "question": "I'm free for the next ten minutes.",
+          "en": "Could you do me a favor and check this email?",
+          "ja": "お願いなんだけど、このメールを確認してもらえる？"
+        },
+        {
+          "question": "What can I help you with?",
+          "en": "Could you do me a favor and hold the door?",
+          "ja": "お願いなのですが、ドアを押さえていただけますか？"
+        }
+      ],
+      "practice": {
+        "cue": "お願いを聞いてもらえますか？",
+        "partner": "I'm free for the next ten minutes.",
+        "answer": "Could you do me a favor and check this email?"
+      }
+    },
+    {
+      "id": "c074",
+      "category": "requests",
+      "phrase": "Would you be able to …?",
+      "meaning": "…していただくことは可能ですか？",
+      "register": "polite",
+      "usage": "相手の都合や可能性を考慮した丁寧な依頼。",
+      "examples": [
+        {
+          "question": "I'm meeting the team tomorrow.",
+          "en": "Would you be able to share their feedback afterward?",
+          "ja": "その後、皆さんの意見を共有していただけますか？"
+        },
+        {
+          "question": "The file is on my laptop.",
+          "en": "Would you be able to send me a copy?",
+          "ja": "コピーを送っていただくことは可能ですか？"
+        }
+      ],
+      "practice": {
+        "cue": "…していただくことは可能ですか？",
+        "partner": "I'm meeting the team tomorrow.",
+        "answer": "Would you be able to share their feedback afterward?"
+      }
+    },
+    {
+      "id": "c075",
+      "category": "requests",
+      "phrase": "Why don't we …?",
+      "meaning": "…してみない？",
+      "register": "neutral",
+      "usage": "共同の行動を自然に提案する。Why don't you …? は口調によって批判的に聞こえる。",
+      "examples": [
+        {
+          "question": "We can't agree on the design.",
+          "en": "Why don't we test both versions?",
+          "ja": "両方のバージョンを試してみない？"
+        },
+        {
+          "question": "We have an hour before the train.",
+          "en": "Why don't we grab some coffee?",
+          "ja": "コーヒーでも飲まない？"
+        }
+      ],
+      "practice": {
+        "cue": "…してみない？",
+        "partner": "We can't agree on the design.",
+        "answer": "Why don't we test both versions?"
+      }
+    },
+    {
+      "id": "c076",
+      "category": "requests",
+      "phrase": "I'm afraid I can't …",
+      "meaning": "申し訳ありませんが、…できません。",
+      "register": "polite",
+      "usage": "依頼や誘いを丁寧に断る。恐怖を意味するわけではない。",
+      "examples": [
+        {
+          "question": "Can you join the call this afternoon?",
+          "en": "I'm afraid I can't make it today.",
+          "ja": "申し訳ありませんが、今日は参加できません。"
+        },
+        {
+          "question": "Could you extend the deadline for me?",
+          "en": "I'm afraid I can't change the deadline myself.",
+          "ja": "申し訳ありませんが、私の判断で締切を変更することはできません。"
+        }
+      ],
+      "practice": {
+        "cue": "申し訳ありませんが、…できません。",
+        "partner": "Can you join the call this afternoon?",
+        "answer": "I'm afraid I can't make it today."
+      }
+    },
+    {
+      "id": "c077",
+      "category": "requests",
+      "phrase": "Would that work for you?",
+      "meaning": "それで都合はよいですか？",
+      "register": "neutral",
+      "usage": "提案した日時や方法が相手に合うか確認する。",
+      "examples": [
+        {
+          "question": "When can we discuss this?",
+          "en": "I could do Friday morning. Would that work for you?",
+          "ja": "金曜の午前なら大丈夫です。ご都合はいかがですか？"
+        },
+        {
+          "question": "How should we divide the work?",
+          "en": "I'll write the draft, and you can review it. Would that work for you?",
+          "ja": "私が下書きして、あなたが確認するのはどうですか？"
+        }
+      ],
+      "practice": {
+        "cue": "それで都合はよいですか？",
+        "partner": "When can we discuss this?",
+        "answer": "I could do Friday morning. Would that work for you?"
+      }
+    },
+    {
+      "id": "c078",
+      "category": "requests",
+      "phrase": "No rush.",
+      "meaning": "急がなくて大丈夫です。",
+      "register": "casual",
+      "usage": "相手に時間的なプレッシャーをかけない。期限がある場合は明示する。",
+      "examples": [
+        {
+          "question": "I'll send you the notes later today.",
+          "en": "No rush. Tomorrow is fine too.",
+          "ja": "急がなくていいよ。明日でも大丈夫。"
+        },
+        {
+          "question": "Sorry, I haven't replied yet.",
+          "en": "No rush. Take your time.",
+          "ja": "急がなくて大丈夫。ゆっくりでいいよ。"
+        }
+      ],
+      "practice": {
+        "cue": "急がなくて大丈夫です。",
+        "partner": "I'll send you the notes later today.",
+        "answer": "No rush. Tomorrow is fine too."
+      }
+    },
+    {
+      "id": "c079",
+      "category": "experience",
+      "phrase": "I used to …",
+      "meaning": "以前はよく…していた。",
+      "register": "neutral",
+      "usage": "今とは異なる過去の習慣や状態。be used to doing（慣れている）とは異なる。",
+      "examples": [
+        {
+          "question": "Do you play soccer?",
+          "en": "I used to play every weekend.",
+          "ja": "以前は毎週末サッカーをしていたよ。"
+        },
+        {
+          "question": "Have you always lived here?",
+          "en": "I used to live in a smaller town.",
+          "ja": "以前はもっと小さな町に住んでいたよ。"
+        }
+      ],
+      "practice": {
+        "cue": "以前はよく…していた。",
+        "partner": "Do you play soccer?",
+        "answer": "I used to play every weekend."
+      }
+    },
+    {
+      "id": "c080",
+      "category": "experience",
+      "phrase": "I'm used to …",
+      "meaning": "…には慣れています。",
+      "register": "neutral",
+      "usage": "名詞・動名詞が続く。used to do は過去の習慣。",
+      "examples": [
+        {
+          "question": "Isn't it hard to get up that early?",
+          "en": "I'm used to getting up at six.",
+          "ja": "6時に起きるのには慣れているよ。"
+        },
+        {
+          "question": "Do you find long experiments tiring?",
+          "en": "I'm used to spending hours in the lab.",
+          "ja": "研究室で何時間も過ごすことには慣れています。"
+        }
+      ],
+      "practice": {
+        "cue": "…には慣れています。",
+        "partner": "Isn't it hard to get up that early?",
+        "answer": "I'm used to getting up at six."
+      }
+    },
+    {
+      "id": "c081",
+      "category": "experience",
+      "phrase": "I've been trying to …",
+      "meaning": "最近ずっと…しようとしています。",
+      "register": "neutral",
+      "usage": "継続中の努力を示す。必ずしも成功していない。",
+      "examples": [
+        {
+          "question": "How's your English practice going?",
+          "en": "I've been trying to speak a little every day.",
+          "ja": "毎日少しずつ話すようにしているよ。"
+        },
+        {
+          "question": "Have you figured out the problem?",
+          "en": "I've been trying to reproduce the error.",
+          "ja": "ずっとエラーを再現しようとしています。"
+        }
+      ],
+      "practice": {
+        "cue": "最近ずっと…しようとしています。",
+        "partner": "How's your English practice going?",
+        "answer": "I've been trying to speak a little every day."
+      }
+    },
+    {
+      "id": "c082",
+      "category": "experience",
+      "phrase": "I can't help but …",
+      "meaning": "どうしても…してしまう。",
+      "register": "neutral",
+      "usage": "避けられない反応や気持ち。but の後は動詞の原形。",
+      "examples": [
+        {
+          "question": "Do you think the results are reliable?",
+          "en": "I can't help but wonder if something was overlooked.",
+          "ja": "何か見落としがあったのではと考えてしまいます。"
+        },
+        {
+          "question": "Why are you smiling?",
+          "en": "I can't help but laugh when I remember that day.",
+          "ja": "あの日を思い出すとどうしても笑ってしまう。"
+        }
+      ],
+      "practice": {
+        "cue": "どうしても…してしまう。",
+        "partner": "Do you think the results are reliable?",
+        "answer": "I can't help but wonder if something was overlooked."
+      }
+    },
+    {
+      "id": "c083",
+      "category": "experience",
+      "phrase": "It took me a while to …",
+      "meaning": "…するのに少し時間がかかった。",
+      "register": "neutral",
+      "usage": "理解や習得、作業に要した時間を述べる。",
+      "examples": [
+        {
+          "question": "Was the software easy to learn?",
+          "en": "It took me a while to get comfortable with it.",
+          "ja": "使い慣れるまで少し時間がかかったよ。"
+        },
+        {
+          "question": "Did you understand the paper?",
+          "en": "It took me a while to follow the argument.",
+          "ja": "論旨を理解するのに少し時間がかかりました。"
+        }
+      ],
+      "practice": {
+        "cue": "…するのに少し時間がかかった。",
+        "partner": "Was the software easy to learn?",
+        "answer": "It took me a while to get comfortable with it."
+      }
+    },
+    {
+      "id": "c084",
+      "category": "experience",
+      "phrase": "I wish I'd …",
+      "meaning": "…しておけばよかった。",
+      "register": "neutral",
+      "usage": "過去への後悔。I'd は I had の短縮形で過去分詞が続く。",
+      "examples": [
+        {
+          "question": "How did the interview go?",
+          "en": "I wish I'd prepared a few more examples.",
+          "ja": "もう少し具体例を準備しておけばよかった。"
+        },
+        {
+          "question": "Did you enjoy the trip?",
+          "en": "Yes, but I wish I'd stayed longer.",
+          "ja": "うん。でももっと長く滞在しておけばよかった。"
+        }
+      ],
+      "practice": {
+        "cue": "…しておけばよかった。",
+        "partner": "How did the interview go?",
+        "answer": "I wish I'd prepared a few more examples."
+      }
+    },
+    {
+      "id": "c085",
+      "category": "research",
+      "phrase": "One possibility is that …",
+      "meaning": "一つの可能性として…が考えられます。",
+      "register": "neutral",
+      "usage": "複数の説明のうち一つを提示する。根拠なく確定的な結論にしない。",
+      "examples": [
+        {
+          "question": "Why did the signal disappear?",
+          "en": "One possibility is that the protein became unstable.",
+          "ja": "一つの可能性としてタンパク質が不安定になったことが考えられます。"
+        },
+        {
+          "question": "Why does the model fail on this dataset?",
+          "en": "One possibility is that the training data was too narrow.",
+          "ja": "学習データの範囲が狭すぎた可能性があります。"
+        }
+      ],
+      "practice": {
+        "cue": "一つの可能性として…が考えられます。",
+        "partner": "Why did the signal disappear?",
+        "answer": "One possibility is that the protein became unstable."
+      }
+    },
+    {
+      "id": "c086",
+      "category": "research",
+      "phrase": "It's too early to tell.",
+      "meaning": "まだ判断するには早すぎます。",
+      "register": "neutral",
+      "usage": "情報が不足している段階で結論を保留する。",
+      "examples": [
+        {
+          "question": "Does the new method outperform the baseline?",
+          "en": "It's too early to tell. We've only run one experiment.",
+          "ja": "まだ判断するには早いです。実験は一度しかしていません。"
+        },
+        {
+          "question": "Will the new feature improve retention?",
+          "en": "It's too early to tell.",
+          "ja": "まだ判断するには早いです。"
+        }
+      ],
+      "practice": {
+        "cue": "まだ判断するには早すぎます。",
+        "partner": "Does the new method outperform the baseline?",
+        "answer": "It's too early to tell. We've only run one experiment."
+      }
+    },
+    {
+      "id": "c087",
+      "category": "research",
+      "phrase": "That would explain why …",
+      "meaning": "それなら…の理由が説明できます。",
+      "register": "neutral",
+      "usage": "仮説と観察結果の整合性を示す。証明とは区別する。",
+      "examples": [
+        {
+          "question": "The sample may have been contaminated.",
+          "en": "That would explain why the control gave a strange result.",
+          "ja": "それなら対照が異常な結果を示した理由が説明できます。"
+        },
+        {
+          "question": "The cache wasn't being cleared.",
+          "en": "That would explain why the old values kept appearing.",
+          "ja": "それなら古い値が表示され続けた理由が説明できます。"
+        }
+      ],
+      "practice": {
+        "cue": "それなら…の理由が説明できます。",
+        "partner": "The sample may have been contaminated.",
+        "answer": "That would explain why the control gave a strange result."
+      }
+    },
+    {
+      "id": "c088",
+      "category": "research",
+      "phrase": "What if we …?",
+      "meaning": "もし…してみたらどうでしょうか？",
+      "register": "neutral",
+      "usage": "仮説や実験案を出す。仮定の結果も話し合える。",
+      "examples": [
+        {
+          "question": "We can't isolate the effect with this setup.",
+          "en": "What if we change one variable at a time?",
+          "ja": "変数を一つずつ変えてみたらどうでしょうか？"
+        },
+        {
+          "question": "The dataset is too small.",
+          "en": "What if we test the approach on another dataset?",
+          "ja": "別のデータセットで方法を試してみたらどうですか？"
+        }
+      ],
+      "practice": {
+        "cue": "もし…してみたらどうでしょうか？",
+        "partner": "We can't isolate the effect with this setup.",
+        "answer": "What if we change one variable at a time?"
+      }
+    },
+    {
+      "id": "c089",
+      "category": "research",
+      "phrase": "We need to distinguish between … and …",
+      "meaning": "…と…を区別する必要があります。",
+      "register": "neutral",
+      "usage": "関連するが異なる概念や要因を切り分ける。",
+      "examples": [
+        {
+          "question": "Higher accuracy means the model is better, right?",
+          "en": "We need to distinguish between accuracy and usefulness.",
+          "ja": "精度と有用性を区別する必要があります。"
+        },
+        {
+          "question": "The protein wasn't detected in the medium.",
+          "en": "We need to distinguish between poor expression and poor secretion.",
+          "ja": "発現量の不足と分泌の不良を区別する必要があります。"
+        }
+      ],
+      "practice": {
+        "cue": "…と…を区別する必要があります。",
+        "partner": "Higher accuracy means the model is better, right?",
+        "answer": "We need to distinguish between accuracy and usefulness."
+      }
+    },
+    {
+      "id": "c090",
+      "category": "research",
+      "phrase": "The evidence suggests that …",
+      "meaning": "証拠から…が示唆されます。",
+      "register": "neutral",
+      "usage": "根拠に基づく解釈。suggests は proves より慎重。",
+      "examples": [
+        {
+          "question": "What did the additional tests show?",
+          "en": "The evidence suggests that the effect is reversible.",
+          "ja": "証拠から、その効果は可逆的だと示唆されます。"
+        },
+        {
+          "question": "Is the result just random variation?",
+          "en": "The evidence suggests that there may be a systematic effect.",
+          "ja": "証拠から系統的な影響がある可能性が示唆されます。"
+        }
+      ],
+      "practice": {
+        "cue": "証拠から…が示唆されます。",
+        "partner": "What did the additional tests show?",
+        "answer": "The evidence suggests that the effect is reversible."
+      }
+    },
+    {
+      "id": "c091",
+      "category": "collaboration",
+      "phrase": "Let's touch base …",
+      "meaning": "…に一度状況を確認しましょう。",
+      "register": "neutral",
+      "usage": "短い進捗共有や連絡の機会を設けるビジネス寄りの表現。",
+      "examples": [
+        {
+          "question": "I'll finish the draft by Wednesday.",
+          "en": "Let's touch base on Thursday.",
+          "ja": "木曜に一度進捗を確認しましょう。"
+        },
+        {
+          "question": "We need to coordinate with the other team.",
+          "en": "Let's touch base with them tomorrow.",
+          "ja": "明日そのチームと連絡を取ってみましょう。"
+        }
+      ],
+      "practice": {
+        "cue": "…に一度状況を確認しましょう。",
+        "partner": "I'll finish the draft by Wednesday.",
+        "answer": "Let's touch base on Thursday."
+      }
+    },
+    {
+      "id": "c092",
+      "category": "collaboration",
+      "phrase": "I'll look into it.",
+      "meaning": "調べてみます。",
+      "register": "neutral",
+      "usage": "問題や疑問を引き受けて調査する。解決を約束する表現ではない。",
+      "examples": [
+        {
+          "question": "The numbers don't match the spreadsheet.",
+          "en": "I'll look into it.",
+          "ja": "調べてみます。"
+        },
+        {
+          "question": "Some students can't access the page.",
+          "en": "I'll look into it and let you know what I find.",
+          "ja": "調査して分かったことをお伝えします。"
+        }
+      ],
+      "practice": {
+        "cue": "調べてみます。",
+        "partner": "The numbers don't match the spreadsheet.",
+        "answer": "I'll look into it."
+      }
+    },
+    {
+      "id": "c093",
+      "category": "collaboration",
+      "phrase": "Could you fill me in?",
+      "meaning": "状況を教えてもらえますか？",
+      "register": "neutral",
+      "usage": "不在時の出来事や知らない背景を説明してもらう。",
+      "examples": [
+        {
+          "question": "We discussed the plan while you were away.",
+          "en": "Could you fill me in?",
+          "ja": "どんな話だったか教えてもらえますか？"
+        },
+        {
+          "question": "The client changed their requirements.",
+          "en": "Could you fill me in on what changed?",
+          "ja": "何が変わったのか教えてもらえますか？"
+        }
+      ],
+      "practice": {
+        "cue": "状況を教えてもらえますか？",
+        "partner": "We discussed the plan while you were away.",
+        "answer": "Could you fill me in?"
+      }
+    },
+    {
+      "id": "c094",
+      "category": "collaboration",
+      "phrase": "I'll leave that up to you.",
+      "meaning": "それはあなたの判断に任せます。",
+      "register": "neutral",
+      "usage": "相手に選択や判断を委ねる。責任放棄に聞こえないよう役割を明確にする。",
+      "examples": [
+        {
+          "question": "Which color should I use?",
+          "en": "I'll leave that up to you.",
+          "ja": "色はあなたに任せるよ。"
+        },
+        {
+          "question": "Should we meet online or in person?",
+          "en": "I'll leave that up to you. Either works for me.",
+          "ja": "あなたに任せます。私はどちらでも大丈夫です。"
+        }
+      ],
+      "practice": {
+        "cue": "それはあなたの判断に任せます。",
+        "partner": "Which color should I use?",
+        "answer": "I'll leave that up to you."
+      }
+    },
+    {
+      "id": "c095",
+      "category": "collaboration",
+      "phrase": "Let's make sure we're aligned.",
+      "meaning": "認識をそろえておきましょう。",
+      "register": "neutral",
+      "usage": "実行前に目的・優先順位・担当の一致を確認する。",
+      "examples": [
+        {
+          "question": "We're ready to start implementing.",
+          "en": "Let's make sure we're aligned on the goal first.",
+          "ja": "まず目標について認識をそろえましょう。"
+        },
+        {
+          "question": "Both teams have different plans.",
+          "en": "Let's make sure we're aligned before moving forward.",
+          "ja": "先に進む前に認識をそろえておきましょう。"
+        }
+      ],
+      "practice": {
+        "cue": "認識をそろえておきましょう。",
+        "partner": "We're ready to start implementing.",
+        "answer": "Let's make sure we're aligned on the goal first."
+      }
+    },
+    {
+      "id": "c096",
+      "category": "collaboration",
+      "phrase": "I appreciate you taking the time to …",
+      "meaning": "時間を割いて…してくださり感謝します。",
+      "register": "polite",
+      "usage": "具体的な行動への感謝。taking の主語は you。",
+      "examples": [
+        {
+          "question": "I've reviewed all your suggestions.",
+          "en": "I appreciate you taking the time to review them.",
+          "ja": "時間を割いて確認してくださりありがとうございます。"
+        },
+        {
+          "question": "I stayed after the meeting to explain the process.",
+          "en": "I appreciate you taking the time to explain it.",
+          "ja": "時間を割いて説明してくださり感謝します。"
+        }
+      ],
+      "practice": {
+        "cue": "時間を割いて…してくださり感謝します。",
+        "partner": "I've reviewed all your suggestions.",
+        "answer": "I appreciate you taking the time to review them."
+      }
+    },
+    {
+      "id": "c097",
+      "category": "emotions",
+      "phrase": "I'm glad to hear that.",
+      "meaning": "それを聞いてうれしいです。",
+      "register": "neutral",
+      "usage": "相手から聞いた良い知らせへの反応。That's a relief. は心配が解消した場合に適する。",
+      "examples": [
+        {
+          "question": "I got accepted into the program.",
+          "en": "I'm glad to hear that. Congratulations!",
+          "ja": "それはうれしいね。おめでとう！"
+        },
+        {
+          "question": "The new schedule works well for everyone.",
+          "en": "I'm glad to hear that.",
+          "ja": "それを聞いてうれしいです。"
+        }
+      ],
+      "practice": {
+        "cue": "それを聞いてうれしいです。",
+        "partner": "I got accepted into the program.",
+        "answer": "I'm glad to hear that. Congratulations!"
+      }
+    },
+    {
+      "id": "c098",
+      "category": "emotions",
+      "phrase": "I'm a bit overwhelmed.",
+      "meaning": "少し手いっぱいです。",
+      "register": "neutral",
+      "usage": "仕事や情報、感情などが処理しきれない状態。必ずしも否定的とは限らない。",
+      "examples": [
+        {
+          "question": "How are you coping with all the assignments?",
+          "en": "I'm a bit overwhelmed at the moment.",
+          "ja": "今は少し手いっぱいです。"
+        },
+        {
+          "question": "Do you need help setting everything up?",
+          "en": "I'm a bit overwhelmed, so yes, please.",
+          "ja": "少し手いっぱいなので、ぜひお願いします。"
+        }
+      ],
+      "practice": {
+        "cue": "少し手いっぱいです。",
+        "partner": "How are you coping with all the assignments?",
+        "answer": "I'm a bit overwhelmed at the moment."
+      }
+    },
+    {
+      "id": "c099",
+      "category": "emotions",
+      "phrase": "I know how you feel.",
+      "meaning": "その気持ち、分かるよ。",
+      "register": "neutral",
+      "usage": "似た経験などを背景に共感する。経験のない深刻な状況では決めつけないようにする。",
+      "examples": [
+        {
+          "question": "I'm disappointed I didn't get the position.",
+          "en": "I know how you feel. I've been there too.",
+          "ja": "その気持ち分かるよ。私も経験がある。"
+        },
+        {
+          "question": "I get nervous before every presentation.",
+          "en": "I know how you feel.",
+          "ja": "その気持ち、分かるよ。"
+        }
+      ],
+      "practice": {
+        "cue": "その気持ち、分かるよ。",
+        "partner": "I'm disappointed I didn't get the position.",
+        "answer": "I know how you feel. I've been there too."
+      }
+    },
+    {
+      "id": "c100",
+      "category": "emotions",
+      "phrase": "I'm keeping my fingers crossed.",
+      "meaning": "うまくいくことを祈っているよ。",
+      "register": "casual",
+      "usage": "期待する結果が出るよう願う。for you を付けて相手への応援にも使える。",
+      "examples": [
+        {
+          "question": "I'll hear back about the application tomorrow.",
+          "en": "I'm keeping my fingers crossed for you.",
+          "ja": "うまくいくことを祈ってるよ。"
+        },
+        {
+          "question": "Do you think the experiment will work this time?",
+          "en": "I'm keeping my fingers crossed.",
+          "ja": "うまくいくといいな。"
+        }
+      ],
+      "practice": {
+        "cue": "うまくいくことを祈っているよ。",
+        "partner": "I'll hear back about the application tomorrow.",
+        "answer": "I'm keeping my fingers crossed for you."
+      }
+    },
+    {
+      "id": "c101",
+      "category": "emotions",
+      "phrase": "It means a lot to me.",
+      "meaning": "私にとってとても大切です。",
+      "register": "neutral",
+      "usage": "行動や言葉が自分に大きな意味を持つと伝える。",
+      "examples": [
+        {
+          "question": "I'm happy to support your project.",
+          "en": "Thank you. It means a lot to me.",
+          "ja": "ありがとう。私にとってすごく大きなことです。"
+        },
+        {
+          "question": "I really enjoyed reading your work.",
+          "en": "That means a lot to me.",
+          "ja": "そう言ってもらえるのは本当にうれしいです。"
+        }
+      ],
+      "practice": {
+        "cue": "私にとってとても大切です。",
+        "partner": "I'm happy to support your project.",
+        "answer": "Thank you. It means a lot to me."
+      }
+    },
+    {
+      "id": "c102",
+      "category": "emotions",
+      "phrase": "I'm having mixed feelings about …",
+      "meaning": "…について複雑な気持ちです。",
+      "register": "neutral",
+      "usage": "良い感情と悪い感情が同時にある場合。have mixed feelings の形でも使う。",
+      "examples": [
+        {
+          "question": "Are you excited to graduate?",
+          "en": "I'm having mixed feelings about leaving my friends.",
+          "ja": "友達と離れることには複雑な気持ちだよ。"
+        },
+        {
+          "question": "How do you feel about the new role?",
+          "en": "I have mixed feelings about it. It's exciting but challenging.",
+          "ja": "複雑な気持ちです。楽しみですが難しそうです。"
+        }
+      ],
+      "practice": {
+        "cue": "…について複雑な気持ちです。",
+        "partner": "Are you excited to graduate?",
+        "answer": "I'm having mixed feelings about leaving my friends."
+      }
+    },
+    {
+      "id": "c103",
+      "category": "phrasal-verbs",
+      "phrase": "run into …",
+      "meaning": "…に偶然出会う／問題にぶつかる。",
+      "register": "neutral",
+      "usage": "人なら偶然会う、問題なら予期せず遭遇する。",
+      "examples": [
+        {
+          "question": "Did you see anyone from school?",
+          "en": "I ran into an old friend at the station.",
+          "ja": "駅で昔の友達に偶然会ったよ。"
+        },
+        {
+          "question": "How's the installation going?",
+          "en": "I ran into a few problems.",
+          "ja": "いくつか問題にぶつかりました。"
+        }
+      ],
+      "practice": {
+        "cue": "…に偶然出会う／問題にぶつかる。",
+        "partner": "Did you see anyone from school?",
+        "answer": "I ran into an old friend at the station."
+      }
+    },
+    {
+      "id": "c104",
+      "category": "phrasal-verbs",
+      "phrase": "figure out …",
+      "meaning": "…を理解する／解決方法を見つける。",
+      "register": "neutral",
+      "usage": "考えて答えを見つける。代名詞なら figure it out。",
+      "examples": [
+        {
+          "question": "Why isn't the code working?",
+          "en": "I'm trying to figure it out.",
+          "ja": "原因を突き止めようとしています。"
+        },
+        {
+          "question": "Do you know how to get there?",
+          "en": "I figured out the route last night.",
+          "ja": "昨夜、行き方を調べて分かったよ。"
+        }
+      ],
+      "practice": {
+        "cue": "…を理解する／解決方法を見つける。",
+        "partner": "Why isn't the code working?",
+        "answer": "I'm trying to figure it out."
+      }
+    },
+    {
+      "id": "c105",
+      "category": "phrasal-verbs",
+      "phrase": "bring up …",
+      "meaning": "…を話題に出す。",
+      "register": "neutral",
+      "usage": "会話で新しい話題を持ち出す。bring it up の語順。",
+      "examples": [
+        {
+          "question": "Should we mention the issue at the meeting?",
+          "en": "I'll bring it up at the end.",
+          "ja": "会議の最後にその件を話題に出します。"
+        },
+        {
+          "question": "Did anyone talk about the budget?",
+          "en": "Maya brought up the budget yesterday.",
+          "ja": "昨日マヤが予算の話を持ち出したよ。"
+        }
+      ],
+      "practice": {
+        "cue": "…を話題に出す。",
+        "partner": "Should we mention the issue at the meeting?",
+        "answer": "I'll bring it up at the end."
+      }
+    },
+    {
+      "id": "c106",
+      "category": "phrasal-verbs",
+      "phrase": "put off …",
+      "meaning": "…を延期する。",
+      "register": "neutral",
+      "usage": "予定した行動を先に延ばす。名詞・動名詞が続く。put it off の語順。",
+      "examples": [
+        {
+          "question": "Have you booked your tickets?",
+          "en": "I've been putting it off.",
+          "ja": "ずっと先延ばしにしていたんだ。"
+        },
+        {
+          "question": "Can we start the experiment today?",
+          "en": "We might have to put it off until Monday.",
+          "ja": "月曜まで延期する必要があるかもしれません。"
+        }
+      ],
+      "practice": {
+        "cue": "…を延期する。",
+        "partner": "Have you booked your tickets?",
+        "answer": "I've been putting it off."
+      }
+    },
+    {
+      "id": "c107",
+      "category": "phrasal-verbs",
+      "phrase": "catch up on …",
+      "meaning": "遅れている…を取り戻す。",
+      "register": "neutral",
+      "usage": "未処理の仕事や勉強、ニュースなどを追いつかせる。catch up with someone は人と近況を話す意味もある。",
+      "examples": [
+        {
+          "question": "What are you doing this weekend?",
+          "en": "I'm going to catch up on some reading.",
+          "ja": "読めていなかった本を読み進めるつもり。"
+        },
+        {
+          "question": "You missed a few classes, right?",
+          "en": "Yes, I'm trying to catch up on the lectures.",
+          "ja": "はい、講義の遅れを取り戻そうとしています。"
+        }
+      ],
+      "practice": {
+        "cue": "遅れている…を取り戻す。",
+        "partner": "What are you doing this weekend?",
+        "answer": "I'm going to catch up on some reading."
+      }
+    },
+    {
+      "id": "c108",
+      "category": "phrasal-verbs",
+      "phrase": "come up with …",
+      "meaning": "…を思いつく／考え出す。",
+      "register": "neutral",
+      "usage": "アイデア・解決策・計画を考え出す。",
+      "examples": [
+        {
+          "question": "We need a name for the project.",
+          "en": "I'll try to come up with a few ideas.",
+          "ja": "いくつか案を考えてみます。"
+        },
+        {
+          "question": "How did you solve the problem?",
+          "en": "We came up with a simpler method.",
+          "ja": "もっと単純な方法を考え出しました。"
+        }
+      ],
+      "practice": {
+        "cue": "…を思いつく／考え出す。",
+        "partner": "We need a name for the project.",
+        "answer": "I'll try to come up with a few ideas."
       }
     }
   ]
