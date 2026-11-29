@@ -18,7 +18,7 @@ def hashed(root,layer,name,data):
     write_once(dest,blob)
     return dest
 
-def generate(root):
+def generate(root, pending_review=False):
     root=Path(root)
     payload={"source":"synthetic","sheets":[
         {"name":"語彙","start_row":1,"rows":[["enviroment"],["environment"],["environment"]]},
@@ -51,6 +51,8 @@ def generate(root):
     ev=json.loads(ev_path.read_text())
     gold_labels={"fully_labeled":True,"split":"test","records":[{"evaluation_sha256":digest(canonical(ev)),"checks":result["checks"]}]}
     hashed(root,"benchmarks","quality_report.json",quality_report([ev],gold_labels))
+    if pending_review:
+        return run.name
     decision=review(ev,"approve","synthetic-reviewer","合成デモの承認例","original")
     hashed(root,"reviews","review.json",decision)
     base={"schemaVersion":1,"collection":"conversation","categories":[{"id":"experience","label":"経験"}],"records":[],"comparisonGroups":[]}
@@ -66,11 +68,12 @@ def generate(root):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workspace",required=True,help="New or existing empty directory outside repo")
+    p.add_argument("--pending-review",action="store_true",help="Leave a synthetic candidate for interactive review; omit Gold")
     a=p.parse_args()
     root=workspace(a.workspace)
     if any(root.iterdir()):
         p.error("Demo requires an empty dedicated workspace")
-    generate(root)
+    generate(root,pending_review=a.pending_review)
     print("Synthetic demo artifacts generated. No real data or model inference.")
 
 if __name__=="__main__":
