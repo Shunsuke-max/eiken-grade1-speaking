@@ -77,7 +77,7 @@ def release(base, pairs):
     existing={normalize(r["phrase"]) for r in records}
     cats={c["id"] for c in out["categories"]}
     max_id=max((int(r["id"][1:]) for r in records),default=0)
-    approved=set()
+    reviewed=set()
     audit=[]
     for evaluation,decision in sorted(pairs,key=lambda pair:pair[0]["record_id"]):
         if decision.get("evaluation_sha256")!=digest(canonical(evaluation)) or decision.get("record_id")!=evaluation["record_id"]:
@@ -87,12 +87,12 @@ def release(base, pairs):
             raise ValueError("Evaluation integrity failure")
         if not nonempty(decision.get("reviewer")) or not nonempty(decision.get("reason")):
             raise ValueError("Missing review metadata")
+        source_id=decision["record_id"]
+        if source_id in reviewed: raise ValueError("Multiple review decisions for same record")
+        reviewed.add(source_id)
         if decision.get("decision")=="reject": continue
         if decision.get("decision")!="approve" or decision.get("rights") not in ("original","permission_confirmed","public_domain"):
             raise ValueError("Unapproved publication")
-        source_id=decision["record_id"]
-        if source_id in approved: raise ValueError("Multiple approvals for same record")
-        approved.add(source_id)
         c=validate_candidate(decision["candidate"])
         if decision.get("candidate_sha256")!=digest(canonical(c)):
             raise ValueError("Approved candidate modified")
