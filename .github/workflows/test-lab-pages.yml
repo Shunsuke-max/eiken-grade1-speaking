@@ -1,0 +1,27 @@
+name: Test public Expression Lab
+on:
+  pull_request:
+    paths:
+      - 'lab/**'
+      - '.github/workflows/test-lab-pages.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lab/**'
+      - '.github/workflows/test-lab-pages.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check lab/app.js && node --check lab/demo-data.js
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/lab-pages-server.log 2>&1 &
+          npx playwright test lab/demo.spec.mjs --workers=1
