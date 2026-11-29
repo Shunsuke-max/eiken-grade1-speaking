@@ -223,9 +223,11 @@ def promote(root,mining_id,ids,confirmed=False,base=None):
         for cid in sorted(ids):
             c=selected[cid]
             if cid in already or c["phrase"] in existing: continue
-            if not c["evidence"]: raise ValueError("Missing evidence")
+            if cid!=digest(c["phrase"].encode()) or not c["evidence"]: raise ValueError("Invalid candidate identity or evidence")
             for e in c["evidence"]:
+                if e["document_id"] not in report["document_ids"]: raise ValueError("Evidence outside mining input")
                 doc=docs[e["document_id"]]
+                if not 0<=e["start"]<e["end"]<=len(doc["text"]): raise ValueError("Invalid evidence offsets")
                 if normalize(doc["text"][e["start"]:e["end"]])!=c["phrase"]: raise ValueError("Evidence mismatch")
             rows.append([c["phrase"],"",cid,mining_id])
         if not rows: raise ValueError("No new candidates")
