@@ -1,6 +1,6 @@
-# Expression Lab — ローカル管理ダッシュボード v0.5
+# Expression Lab — ローカル管理ダッシュボード v0.6
 
-既存のPhase 1〜6が生成した成果物を読み込む、学習者向けWebアプリとは独立した管理画面。成果物閲覧に加え、SQLiteによるジョブ登録・状態管理・専用ワーカーでの実行に対応。レビュー編集・承認・却下、外部AI評価のJSON取り込み、共通人手ラベルでの比較、公式ChatGPTプラン推論の試験実装にも対応。定期収集と公開は次段階とする。JSONを正本とし、同じデータを重複保存しない。
+既存のPhase 1〜6が生成した成果物を読み込む、学習者向けWebアプリとは独立した管理画面。成果物閲覧に加え、SQLiteによるジョブ登録・状態管理・専用ワーカーでの実行に対応。レビュー編集・承認・却下、外部AI評価のJSON取り込み、共通人手ラベルでの比較、公式ChatGPTプラン推論の試験実装にも対応。許可済みRSSの収集・候補抽出・定期実行用CLI・ローカルGold候補生成に対応。GitHub公開は別の手動工程。JSONを正本とし、同じデータを重複保存しない。
 
 ## セットアップ（Mac / Python 3.12推奨）
 
@@ -72,7 +72,7 @@ CIでは合成データのみ使用。実データ・認証情報・モデルは
 
 1. 実データの読み込みとブラウザ上での操作確認。
 2. 公式Sign in with ChatGPTの実アカウント接続試験、比較条件の拡張、評価用データの作成。
-3. 許可済みソースの収集とChatGPT/Codex運用支援を追加する。
+3. 実際の許可済みソース登録とローカル定期実行の設定。Codexの運用指示はAGENTS.mdを参照。
 
 
 ## 実行管理（v0.2）
@@ -237,3 +237,65 @@ Experiment Labで対象のSilver実行を選択し、最大件数を1〜5に変�
 - https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions
 
 CIは合成RSA鍵でIDトークンの署名・claimsを検証し、模擬OAuth応答、期限更新、権限不足、SSE完了/失敗/拒否、入力同意、結果取り込みをテストする。実際のOpenAIへの送信・認証・モデル利用は行わない。実接続前に別途動作確認し、エラー時は公式手動取り込み経路を継続利用できる。
+
+
+## 継続収集・Expression Mining（v0.6）
+
+Sources画面で処理許可を確認したソースを登録用JSONから選び、RSS掲載テキストを取得できる。例は [config/sources.example.json](../config/sources.example.json)。例のapprovedはfalseであり、取得には使えない。実際の情報源、利用条件、権利確認の根拠を専用ワークスペース外または内部の非公開領域で管理する。各sourceの形式:
+
+```json
+{
+  "id": "my_approved_source",
+  "kind": "rss",
+  "url": "https://example.org/feed.xml",
+  "rights": "permission_confirmed",
+  "rights_note": "ここに実際の利用許諾・根拠を記載",
+  "approved": false
+}
+```
+
+approvedをtrueにするのは実際の許諾を確認した場合のみ。rightsはoriginal、permission_confirmed、public_domain、licensed_processingのいずれか。RSSが存在するだけでは処理許可を意味しない。RSS/Atom内に掲載されているテキストだけを処理し、記事本文URLへの追加アクセスはしない。1ソース1回50件まで、2 MiBまで、UTF-8。リダイレクトは拒否、通常の公開HTTPS宛先に限定する。DNS再解決等への完全な隔離はないため、信頼する管理者が登録したURLだけを使用する。
+
+YouTube等は、配信者から許可を得た字幕または自分の動画の文字起こし等をUTF-8テキストとして取り込む。kind=transcriptまたはarticle_textとしたsource定義、原文URL、タイトル、テキストを指定する。自動ダウンロード・非公式字幕API・記事のスクレイピングは実装していない。字幕ファイルをそのまま取り込む場合は事前に字幕時刻・番号を除いた本文へ変換すること。原文は非公開に保持する。
+
+### 差分収集と定期実行
+
+```bash
+python -m pipeline.collect_cycle --workspace ../english-data-private \
+  --sources ../approved-sources.json --confirm-network
+```
+
+同じ文書・同じソース設定は同一SHA-256となり、新規文書を二重保存しない。毎回取得先のfeedを確認し、保存された全原文に対して候補集計を再構築する。原文改訂や許可設定変更は別バージョンとして記録する。同じURLの改訂は異なるURL数では重複計上しないが、出現記録数には含む。コーパス全体の再集計は現規模向けで、大規模差分インデックスは未実装。
+
+Macのlaunchdまたはcronから上記コマンドを実行可能。設定例（cron、毎朝7時、端末が動作している場合のみ）:
+
+```text
+0 7 * * * cd /absolute/path/eiken-grade1-speaking && /absolute/path/eiken-grade1-speaking/.venv/bin/python -m pipeline.collect_cycle --workspace /absolute/private/workspace --sources /absolute/private/approved-sources.json --confirm-network
+```
+
+実際のパス、時刻、許可済みソースを確認して利用者が登録する。自動設定や外部送信は行わない。収集ログはcollection_runs/<hash>/report.jsonとして保存されSources画面で確認できる。PC停止中の実行は保証しない。ソースの規約変更・許諾撤回があれば定期処理を停止して既存原文の扱いも再確認する。
+
+### 表現抽出と既存パイプラインへの接続
+
+- 固定句・句動詞・コロケーションの正規表現パターンを候補にする。
+- 2〜4語の連続n-gramを抽出し、2つ以上の異なるURLに現れたものを候補にする。句読点をまたがず、端がストップワードの候補を除外する。
+- パターン一致、異なるURL数、出現数で順位付けする。言語品質や学習価値の実測値ではない。spaCyによる依存構造、PMI/logDice、意味的重複の自動統合は未実装。
+- 出典文書SHA、原文文字位置、抽出手法を保存し、候補の原文一致を確認する。
+- 候補をSources画面で選択してBronzeへ昇格する。任意の既存conversation.jsonによる完全一致除外、および過去の昇格済み候補IDによる二重登録防止を行う。
+- 既存のPipeline画面でCleaning、Experiment Labで評価、Review Workspaceで人間の確認を行う。日本語訳は生成前のため空欄。既存の語彙入力契約を再利用する。元候補ID・抽出成果物IDは非公開raw_cellsに保存する。
+
+### 翻訳対応の比較実験
+
+Experiment Labに同じ人手ラベル・同じ入力スナップショットを使った複数類似度行列と閾値の比較を追加した。ラベルはdata-pipeline.mdの形式を使用。結果とラベルをalignment_experiments/<hash>/に保存。validationで閾値を選び、別のtestで固定条件を評価する。F1の曲線は測定結果がある場合のみ表示する。実モデルの比較・人手ラベル作成は別途必要。
+
+### Gold候補生成
+
+Releases画面で現在の公開用conversation.jsonと承認済み候補を選び、ローカルGoldを生成する。評価・Silverの照合、承認の競合、重複、スキーマを確認する。ベースが最新かは利用者が確認する。GitHubへのpush・PR作成・公開は自動化しない。合成ワークスペースの候補は公開しない。レビューの撤回・複数リリースの競合解消は未実装。
+
+### Codexによる運用支援
+
+AGENTS.mdと.agents/skills/expression-lab-ops/SKILL.mdを追加。Codexに既存成果物の診断、テスト、実験設計、保守を依頼できる。実際のCodex CLIスケジュール実行・ChatGPT Scheduled Tasksの連携は未設定。非公開データの外部送信を自動実行させない。
+
+## 現状の検証境界
+
+合成データ・モックを用いた機能検証を行う。実アカウントでのOAuth、推論、実際のRSSへの接続、第三者字幕の権利確認、実データの科学的な性能評価、公開データのマージはこの実装だけでは完了しない。公式ChatGPT直接推論は同期方式のままで、長時間・無人ジョブへの統合は未実装。有料APIのfallbackはない。
