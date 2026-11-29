@@ -3,11 +3,19 @@ on:
   pull_request:
     paths:
       - 'lab/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'data/**'
+      - 'tests_web/**'
       - '.github/workflows/test-lab-pages.yml'
   push:
     branches: [main]
     paths:
       - 'lab/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'data/**'
+      - 'tests_web/**'
       - '.github/workflows/test-lab-pages.yml'
 permissions:
   contents: read
@@ -19,9 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check lab/app.js && node --check lab/demo-data.js
+      - run: node --check lab/app.js && node --check lab/demo-data.js && node --check assets/app.js && node --check assets/speech.js
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/lab-pages-server.log 2>&1 &
-          npx playwright test lab/demo.spec.mjs --workers=1
+          npx playwright test lab/demo.spec.mjs tests_web/speech.spec.mjs --workers=1
