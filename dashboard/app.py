@@ -1,4 +1,4 @@
-"""Expression Lab — a local, read-only Streamlit control center."""
+"""Expression Lab — a local Streamlit control center."""
 from pathlib import Path
 import os
 from collections import Counter
@@ -69,9 +69,61 @@ def sources(c):
                for s in payload["sheets"]])
         st.caption("取得行数にはヘッダー・途中の空行を含みます。Sheets APIは末尾の空行を省略できます。")
 
+def jobs_panel(c):
+    st.subheader("実行管理")
+    st.caption("ローカルワーカーが順番に実行します。別ターミナルで python -m dashboard.worker --workspace <専用ディレクトリ> を起動してください。")
+    from dashboard.jobs import Store
+    import sqlite3
+    try:
+        store=Store(c.root)
+        stages={"クリーニング":"clean","翻訳アラインメント":"align","Embedding + 翻訳対応":"embed","ローカルLLM評価":"evaluate"}
+        label=st.selectbox("実行する処理",list(stages),key="job_stage")
+        stage=stages[label]
+        layer={"clean":"bronze","embed":"bronze","align":"embedding","evaluate":"silver"}[stage]
+        keyname={"clean":"snapshot_id","embed":"snapshot_id","align":"score_id","evaluate":"run_id"}[stage]
+        selected=select_artifact(c.artifacts[layer],"処理対象","job_input_"+stage)
+        params={keyname:selected}
+        if stage in ("align","embed"):
+            params["threshold"]=st.number_input("類似度閾値",min_value=0.0,max_value=1.0,value=0.65,step=0.05,key="job_threshold_"+stage)
+        if stage=="evaluate":
+            params["offset"]=st.number_input("開始位置（対象英文の0始まり）",min_value=0,value=0,step=1)
+            params["limit"]=st.number_input("処理件数",min_value=1,max_value=100,value=10,step=1)
+            st.caption("ワーカー側でローカルOllamaの設定が必要です。")
+        if stage=="embed": st.caption("ワーカー側でローカルEmbeddingモデルの設定が必要です。")
+        if st.button("ジョブを登録",disabled=selected is None,key="enqueue_job"):
+            jid=store.enqueue(stage,params)
+            st.success("キュー登録済み: "+short(jid))
+        jobs=store.list()
+        if not jobs:
+            st.info("実行履歴はまだありません。")
+            return
+        st.caption("最新200件。完了はコマンドの終了コードに基づきます。言語品質の承認を意味しません。")
+        from datetime import datetime
+        def elapsed(j):
+            if not j["started_at"]: return "—"
+            end=datetime.fromisoformat(j["finished_at"]) if j["finished_at"] else datetime.now(datetime.fromisoformat(j["started_at"]).tzinfo)
+            return f"{max(0,(end-datetime.fromisoformat(j['started_at'])).total_seconds()):.1f}秒"
+        table([{"ID":short(j["id"]),"工程":j["stage"],"状態":j["state"],"登録UTC":j["created_at"],
+                "所要時間":elapsed(j),"終了コード":j["exit_code"],"エラー":j["error"],"再試行元":short(j["retry_of"]) if j["retry_of"] else "—"} for j in jobs])
+        lookup={j["id"]:j for j in jobs}
+        jid=st.selectbox("実行詳細",list(lookup),format_func=short,key="job_detail")
+        job=lookup[jid]
+        st.json(job["params"])
+        table(store.events(jid))
+        if job["state"] in ("failed","interrupted"):
+            if st.button("同じ入力で再実行",key="retry_job"):
+                new=store.retry(jid)
+                st.success("再試行登録済み: "+short(new))
+        st.caption("進捗は観測済み成果物と状態イベントで表示します。実行中の割合は推定しません。上部の再読み込みボタンで更新してください。ログに元の英文・認証情報は保存しません。")
+    except (OSError,ValueError,sqlite3.Error):
+        st.error("ジョブの登録・読み込みに失敗しました。対象成果物や作業領域を確認してください。")
+
 def pipeline(c):
     st.header("Pipeline")
-    st.caption("成果物の存在と整合性を表示。ジョブの実行・進捗・所要時間は未記録。")
+    st.caption("処理ジョブの登録・状態確認と、成果物の整合性を表示します。")
+    jobs_panel(c)
+    st.divider()
+    st.subheader("保存済み成果物")
     key=select_artifact(c.artifacts["silver"],"Silver実行","pipeline_run")
     if key:
         m=c.silver(key)["manifest"]
@@ -199,7 +251,7 @@ def releases(c):
 def main():
     st.set_page_config(page_title="Expression Lab",layout="wide")
     st.sidebar.title("Expression Lab")
-    st.sidebar.caption("LOCAL / READ ONLY")
+    st.sidebar.caption("LOCAL / CONTROL CENTER")
     page=st.sidebar.radio("管理画面",PAGES)
     st.sidebar.button("成果物を再読み込み")
     root=os.environ.get("EXPRESSION_LAB_WORKSPACE")
