@@ -36,6 +36,19 @@ class MiningTest(unittest.TestCase):
         self.assertEqual(c.silver(run.name)["records"][0]["en"],"figure out")
         batch=export_batch(self.root,run.name,0,1,True)
         self.assertEqual(batch["records"][0]["en"],"figure out")
+        from dashboard.review_service import submit
+        item=batch["records"][0]
+        result={"checks":{"grammar":"unknown","naturalness":"pass","translation":"unknown","register":"unknown","dialogue":"unknown"},"issues":[],"candidate":{"phrase":"figure out","meaning":"理解する・解明する","usage":"問題の答えや原因を見つける。","category":"phrasal-verbs","register":"neutral","examples":[{"question":"Can you solve this?","en":"I will figure it out.","ja":"解決してみます。"},{"question":"Why did the system fail?","en":"We need to figure out what happened.","ja":"何が起きたのか解明する必要があります。"}]}}
+        response={"batch_id":batch["batch_id"],"results":[{"record_id":item["record_id"],"source_sha256":item["source_sha256"],"result":result}]}
+        ev_path=import_results(self.root,batch["batch_id"],response,"human","synthetic fixture",True)[0]
+        ev=json.loads(ev_path.read_bytes())
+        review_id=submit(self.root,run.name,ev_path.parent.name,digest(canonical(ev)),"approve","synthetic-reviewer","Test fixture, not for publication","original",result["candidate"],True)
+        base={"schemaVersion":1,"collection":"conversation","categories":[{"id":"phrasal-verbs","label":"句動詞"}],"records":[]}
+        gold=prepare(self.root,base,[review_id],True)
+        output=json.loads((gold.parent/"conversation.json").read_bytes())
+        self.assertEqual(output["records"][0]["phrase"],"figure out")
+        self.assertNotIn("source_ref",output["records"][0])
+        self.assertEqual(scan(self.root).errors,[])
         with self.assertRaises(ValueError): promote(self.root,first["mining_id"],[candidate["id"]],True)
     def test_permissions_and_unsafe_xml(self):
         with self.assertRaises(ValueError): cycle(self.root,[SOURCE],False,fetcher=lambda _:FEED)
