@@ -1,0 +1,65 @@
+name: Generate shared audio release
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Maximum new clips (0 = all missing)'
+        type: number
+        default: 0
+  push:
+    branches: [main]
+    paths:
+      - 'data/conversation.json'
+      - 'data/eiken.json'
+      - 'scripts/shared-audio-plan.mjs'
+      - 'scripts/generate-shared-audio.mjs'
+      - 'assets/kokoro-worker.mjs'
+      - '.github/workflows/generate-shared-audio.yml'
+concurrency:
+  group: shared-audio-release
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Generate missing public clips
+        env:
+          LIMIT: ${{ inputs.limit || 0 }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/shared-audio-server.log 2>&1 &
+          node scripts/generate-shared-audio.mjs "$LIMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-audio-release
+          path: shared-audio/
+          retention-days: 7
+      - name: Prepare review branch (never write main)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- shared-audio/
+          if git diff --cached --quiet; then
+            echo "Shared cache already current" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          branch="audio-cache/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git commit -m "Update shared Kokoro audio cache"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Review branch: https://github.com/${GITHUB_REPOSITORY}/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
+          if ! gh pr create --base main --head "$branch" --title "Update shared Kokoro audio cache" --body "Generated from public corpus only. Review manifest, sample audio and diff before merging. No human listening approval is implied."; then
+            echo "Automatic PR creation unavailable. Open a PR from the review branch manually." >> "$GITHUB_STEP_SUMMARY"
+          fi
