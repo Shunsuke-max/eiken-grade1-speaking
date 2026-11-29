@@ -40,6 +40,10 @@ jobs:
           git -C "$AUDIO_CHECKPOINT_WORKTREE" remote set-url origin "$bare"
           git -C "$AUDIO_CHECKPOINT_WORKTREE" config user.name 'Pilot'
           git -C "$AUDIO_CHECKPOINT_WORKTREE" config user.email 'pilot@example.invalid'
+          # Test cold checkpoints independently of any future published cache.
+          rm -rf shared-audio "$AUDIO_CHECKPOINT_WORKTREE/shared-audio"
+          mkdir -p shared-audio
+          node --input-type=module -e 'import fs from "node:fs";import {empty} from "./scripts/shared-audio-plan.mjs";fs.writeFileSync("shared-audio/manifest.json",JSON.stringify(empty()));'
           node scripts/generate-shared-audio.mjs 2
           git --git-dir="$bare" show "$AUDIO_CHECKPOINT_REF:shared-audio/manifest.json" > "$RUNNER_TEMP/first.json"
           rm -rf "$AUDIO_CHECKPOINT_WORKTREE"
