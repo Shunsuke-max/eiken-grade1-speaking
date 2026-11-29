@@ -38,6 +38,7 @@ test('mobile layout and direct routes',async({page})=>{
   for(const [key,title] of Object.entries({overview:'Overview',sources:'Sources',pipeline:'Pipeline',quality:'Data Quality',review:'Review Workspace',experiments:'Experiment Lab',releases:'Releases'})){
     await page.goto('http://127.0.0.1:8765/lab/#'+key);
     await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    expect(await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflows:[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1 && !x.closest('.table-wrap,.sidebar nav')).map(x=>x.tagName+'.'+x.className).slice(0,10)})),key).toMatchObject({width:390});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key).toBeTruthy();
   }
 });
