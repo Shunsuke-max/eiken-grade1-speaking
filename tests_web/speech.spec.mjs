@@ -142,3 +142,56 @@ test("optional AI engine uses local worker, two voices, cancellation and cache",
  await page.locator("#ai-clear").click();
  await expect(page.locator("#speech-status")).toContainText("削除しました");
 });
+
+test("shared MP3 is verified, reused across reload and avoids loading the AI worker",async({page})=>{
+ await fakeSpeech(page);
+ await page.addInitScript(()=>{
+  window.__workerCount=0;
+  Object.defineProperty(window,"Worker",{value:class{constructor(){window.__workerCount++;throw Error("Unexpected inference");}}});
+  Object.defineProperty(window,"Audio",{value:class{constructor(url){this.src=url;}play(){this.onplaying?.();return Promise.resolve();}pause(){}removeAttribute(){}load(){}}});
+ });
+ await page.goto(url);
+ await expect(page.locator("#total")).toHaveText("108");
+ const button=page.locator('[data-kind="example"]').first();
+ const text=(await button.getAttribute("data-speech")).trim();
+ const {createHash}=await import("node:crypto");
+ const sha=b=>createHash("sha256").update(b).digest("hex");
+ const version="kokoro-js@1.2.1/82m-v1.0/q8/wasm/pcm16/pause500/v1";
+ const key=sha(JSON.stringify([version,[{text,voice:"af_heart"}]]));
+ const bytes=Buffer.alloc(256,123);let manifestRequests=0,clipRequests=0;
+ await page.route("**/shared-audio/manifest.json",route=>{manifestRequests++;return route.fulfill({json:{schemaVersion:1,identityVersion:version,codec:"mp3",entries:{[key]:{bytes:bytes.length,sha256:sha(bytes),duration:1}}}});});
+ await page.route("**/shared-audio/clips/"+key+".mp3",route=>{clipRequests++;return route.fulfill({contentType:"audio/mpeg",body:bytes});});
+ await page.locator("#speech-engine").selectOption("ai");await button.click();
+ await expect(page.locator("#speech-status")).toContainText("共有キャッシュ");
+ expect(await page.evaluate(()=>window.__workerCount)).toBe(0);
+ expect(clipRequests).toBe(1);
+ await expect.poll(()=>page.evaluate(async()=>await new Promise(resolve=>{
+  const req=indexedDB.open("expression-kokoro-audio-v1",1);
+  req.onerror=()=>resolve(0);
+  req.onsuccess=()=>{const db=req.result;const count=db.transaction("clips").objectStore("clips").count();count.onsuccess=()=>{resolve(count.result);db.close();};count.onerror=()=>{resolve(0);db.close();};};
+ }))).toBe(1);
+ await page.reload();await expect(page.locator("#total")).toHaveText("108");
+ await page.locator("#speech-engine").selectOption("ai");await button.click();
+ await expect(page.locator("#speech-status")).toContainText("保存済み音声");
+ expect(await page.evaluate(()=>window.__workerCount)).toBe(0);
+ expect(manifestRequests).toBe(1);expect(clipRequests).toBe(1);
+});
+test("corrupt shared clip falls back to device generation",async({page})=>{
+ await fakeSpeech(page);
+ await page.addInitScript(()=>{
+  window.__workerCount=0;
+  Object.defineProperty(window,"Worker",{value:class{constructor(){window.__workerCount++;}terminate(){}postMessage(m){setTimeout(()=>this.onmessage({data:{id:m.id,type:"result",blob:new Blob([new Uint8Array(100)],{type:"audio/wav"}),duration:1,elapsed:20}}),0);}}});
+  Object.defineProperty(window,"Audio",{value:class{play(){this.onplaying?.();return Promise.resolve();}pause(){}removeAttribute(){}load(){}}});
+ });
+ await page.goto(url);await expect(page.locator("#total")).toHaveText("108");
+ const button=page.locator('[data-kind="example"]').first();
+ const text=(await button.getAttribute("data-speech")).trim();
+ const {createHash}=await import("node:crypto");
+ const version="kokoro-js@1.2.1/82m-v1.0/q8/wasm/pcm16/pause500/v1";
+ const key=createHash("sha256").update(JSON.stringify([version,[{text,voice:"af_heart"}]])).digest("hex");
+ await page.route("**/shared-audio/manifest.json",route=>route.fulfill({json:{schemaVersion:1,identityVersion:version,codec:"mp3",entries:{[key]:{bytes:256,sha256:"0".repeat(64),duration:1}}}}));
+ await page.route("**/shared-audio/clips/"+key+".mp3",route=>route.fulfill({contentType:"audio/mpeg",body:Buffer.alloc(256,123)}));
+ await page.locator("#speech-engine").selectOption("ai");await button.click();
+ await expect(page.locator("#speech-status")).toContainText("新規生成");
+ expect(await page.evaluate(()=>window.__workerCount)).toBe(1);
+});
