@@ -19,3 +19,4 @@ jobs:
       - run: python -m pipeline.evaluate --help
       - run: python -m pipeline.benchmark --help
       - run: python -m pipeline.release --help
+      - run: python -m pipeline.quality_benchmark --help
