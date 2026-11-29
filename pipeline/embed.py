@@ -64,9 +64,26 @@ def make_scores(payload, sheet_name, encoder, metadata, batch_size=32, matrix_fn
                    for b in vectors[len(en):]] for a in vectors[:len(en)]]
     else:
         scores = matrix_fn(vectors[:len(en)],vectors[len(en):])
+    # Semantic near-neighbors are candidates for comparison, never automatic merges.
+    english_vectors=vectors[:len(en)]
+    neighbors=[]
+    if matrix_fn is not None:
+        same=matrix_fn(english_vectors,english_vectors)
+    else:
+        same=[[round(max(-1.0,min(1.0,sum(x*y for x,y in zip(a,b)))),6) for b in english_vectors] for a in english_vectors]
+    seen=set()
+    for i, row in enumerate(same):
+        top=sorted(((score,j) for j,score in enumerate(row) if j!=i and score>=0.80), key=lambda x:(-x[0],x[1]))[:5]
+        for score,j in top:
+            pair=tuple(sorted((i,j)))
+            if pair not in seen:
+                seen.add(pair)
+                neighbors.append({"english_rows":[en[pair[0]][0],en[pair[1]][0]],"similarity":score,"status":"review_required"})
+    neighbors.sort(key=lambda item:(-item["similarity"],item["english_rows"]))
     return {"snapshot_id":digest(canonical(payload)), "sheet":sheet_name,
             "english_rows":[r for r,_ in en], "japanese_rows":[r for r,_ in ja],
-            "scores":scores, "metadata":metadata, "batch_size":batch_size}
+            "scores":scores, "metadata":metadata, "batch_size":batch_size,
+            "semantic_neighbors":neighbors,"neighbor_threshold":0.80,"neighbor_top_k":5}
 
 def local_scores(payload, sheet_name, model_dir, batch_size=32):
     import torch
