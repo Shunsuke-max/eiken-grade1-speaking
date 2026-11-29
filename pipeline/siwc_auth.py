@@ -182,6 +182,9 @@ def browser_callback(tx,host_id,profile=None,timeout=180):
                 self.send_response(200)
                 message=b"Authorization callback received. Return to Expression Lab terminal."
             except AuthError:
+                query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+                if query.get("state")==[tx["state"]] and "error" in query:
+                    result["declined"]=True
                 # Wrong state or duplicate requests cannot consume the active transaction.
                 self.send_response(400)
                 message=b"Invalid or declined authorization callback. Restart sign-in if needed."
@@ -197,7 +200,8 @@ def browser_callback(tx,host_id,profile=None,timeout=180):
             raise AuthError("Could not open system browser")
         server.timeout=1
         until=time.monotonic()+timeout
-        while "value" not in result and time.monotonic()<until: server.handle_request()
+        while not result and time.monotonic()<until: server.handle_request()
+    if result.get("declined"): raise AuthError("Authorization declined")
     if "value" not in result: raise AuthError("Authorization callback timed out")
     return (*result["value"],redirect)
 
@@ -290,7 +294,7 @@ def sign_out(directory):
         reg=registry(directory)
         p=reg["profiles"].get(reg["active"])
         if not p: return True
-        confirmed=not bool(p.get("refresh_token"))
+        confirmed=not bool(p.get("refresh_token") or p.get("access_token"))
         if p.get("refresh_token"):
             try:
                 endpoint=request(DISCOVERY)["revocation_endpoint"]
