@@ -98,7 +98,7 @@
 
  function engineChanged(){
   stop();const useAI=engine.value!=="browser";
-  voice.disabled=!supported||engine.value==="ai";rate.disabled=!supported&&!ai?.supported;
+  voice.disabled=!supported||engine.value==="ai";rate.disabled=!(supported||(useAI&&ai?.supported));
   aiVoice.disabled=aiPartner.disabled=!useAI||!ai?.supported;
   document.querySelectorAll(".example-feedback").forEach(p=>p.textContent="");
   sync();
@@ -109,6 +109,7 @@
  engine.addEventListener("change",engineChanged);
  aiVoice.addEventListener("change",()=>stop());
  aiPartner.addEventListener("change",()=>stop());
+ $("ai-clear").disabled=!ai?.supported;
  $("ai-clear").addEventListener("click",async()=>{stop();try{const cleared=await ai.clear();sayStatus(cleared?"生成済み音声キャッシュを削除しました。モデル本体は対象外です。":"メモリ内の音声を削除しました。");}catch{sayStatus("音声キャッシュを削除できませんでした。");}});
  voice.addEventListener("change",()=>{stop();preferredVoice=voice.value;preferences();});
  rate.addEventListener("change",()=>{stop();preferences();});
@@ -120,6 +121,6 @@
  window.addEventListener("pagehide",()=>stop());
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
  engineChanged();
- window.ExpressionAudio={stop:()=>stop(),sync,supported:supported||!!ai?.supported};
+ window.ExpressionAudio={stop:()=>{if(supported||engine.value!=="browser"||active)stop();},sync,supported:supported||!!ai?.supported};
  sync();
 })();
