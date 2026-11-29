@@ -10,6 +10,7 @@ from pipeline.align import proposals
 from pipeline.benchmark import benchmark,metrics
 from pipeline.evaluate import evaluate,validate_result
 from pipeline.release import review,release
+from pipeline.quality_benchmark import quality_report
 
 FIXTURE={"source":"synthetic","sheets":[{"name":"暗唱例文","start_row":1,"rows":[
     ["英語","日本語"],["Let's leave.","前の別の文"],["I'm hungry.","出発しましょう。"],["","お腹が空きました。"]]}]}
@@ -80,6 +81,20 @@ class ExtendedPipelineTest(unittest.TestCase):
             with self.assertRaises(ValueError): release(BASE,[(evaluation,rejected)])
             with self.assertRaises(ValueError): release(BASE,[(evaluation,decision),(evaluation,rejected)])
     
+    def test_quality_benchmark_counts_unknown_as_abstention(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=evaluate(RECORD,Path(tmp),"local:tag","digest","version",fake_call)
+            ev=json.loads(path.read_text())
+            ev["result"]["checks"]["translation"]="unknown"
+            ev["result_sha256"]=digest(canonical(ev["result"]))
+            truth=copy.deepcopy(RESULT["checks"])
+            truth["translation"]="fail"
+            labels={"fully_labeled":True,"split":"test","records":[{"evaluation_sha256":digest(canonical(ev)),"checks":truth}]}
+            result=quality_report([ev],labels)["checks"]["translation"]
+            self.assertEqual(result["fn"],1)
+            self.assertEqual(result["coverage"],0)
+            self.assertIsNone(result["accuracy_when_decided"])
+
     def test_metrics_undefined_denominators(self):
         self.assertIsNone(metrics([],[])["precision"])
         self.assertEqual(metrics([(1,2)],[(1,2),(3,4)])["recall"],0.5)
