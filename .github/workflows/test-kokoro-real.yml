@@ -1,0 +1,32 @@
+name: Kokoro real-model smoke (network)
+on:
+  pull_request:
+    paths:
+      - 'assets/kokoro-worker.mjs'
+      - 'tests_web/kokoro-real.spec.mjs'
+      - '.github/workflows/test-kokoro-real.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Real browser inference (fixed public English samples only)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/kokoro-server.log 2>&1 &
+          npx playwright test tests_web/kokoro-real.spec.mjs --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kokoro-real-measurements
+          path: test-results/kokoro-real.json
+          if-no-files-found: ignore
+          retention-days: 7
