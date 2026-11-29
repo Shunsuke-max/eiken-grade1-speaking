@@ -19,3 +19,4 @@ jobs:
       - run: python -m dashboard --help
       - run: python -m dashboard.worker --help
       - run: python -m pipeline.provider_import --help
+      - run: python -m pipeline.siwc_auth --help
