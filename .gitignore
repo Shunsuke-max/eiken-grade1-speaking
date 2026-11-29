@@ -1,0 +1,13 @@
+# Never commit private source data, processed artifacts, or credentials.
+.pipeline-work/
+private-data/
+data/bronze/
+data/silver/
+data/gold/
+.env
+.env.*
+credentials.json
+service-account.json
+__pycache__/
+*.py[cod]
+.venv/
