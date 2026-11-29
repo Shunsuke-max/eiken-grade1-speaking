@@ -115,9 +115,10 @@ def collection_panel(c):
             cid=st.selectbox("出典の確認",selected,format_func=lambda k:fresh[k]["phrase"],key="mining_evidence:"+key)
             table([{"URL":docs[e["document_id"]]["url"],"文字位置":e["start"],"表現":docs[e["document_id"]]["text"][e["start"]:e["end"]]}
                    for e in fresh[cid]["evidence"]])
+        existing=st.file_uploader("既存conversation.json（任意・完全一致の除外用）",type=["json"],key="mining_base:"+key)
         accepted=st.checkbox("選択候補を確認し、未承認データとして処理に追加します。",key="mining_promote:"+key)
         if st.button("Bronzeへ取り込む",disabled=not accepted or not selected,key="mining_promote"):
-            path=promote(c.root,key,selected,True)
+            path=promote(c.root,key,selected,True,json_obj(existing.getvalue()) if existing is not None else None)
             st.success("Bronzeを作成しました: "+short(path.parent.name)+"。Pipeline画面でクリーニングしてください。")
         st.caption("抽出順位はルールと頻度に基づく候補です。言語品質は未検証。出現記録数には原文の改訂版が含まれます。")
     except (ValueError,OSError,KeyError,TypeError):
