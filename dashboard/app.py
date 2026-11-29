@@ -240,7 +240,10 @@ def review(c):
     r,e=q["record"],q["evaluation"]
     st.text(f"{r['source_ref']['sheet']} / 行 {r['source_ref']['row']}")
     meta=e["metadata"]
-    if meta.get("mode")=="manual_import":
+    if meta.get("mode")=="siwc_direct":
+        st.text("評価元: ChatGPTプラン / API応答モデル: "+meta["model_label"])
+        st.caption("応答ID: "+meta["response_id"])
+    elif meta.get("mode")=="manual_import":
         st.text("評価元（申告）: "+meta["provider"]+" / "+meta["model_label"])
         st.caption("モデルの真正性は未検証。入力と出力の整合性のみ確認済み。")
     left,right=st.columns(2)
@@ -275,11 +278,68 @@ def review(c):
                 st.json(decision["candidate"])
     st.caption("評価ファイルID: "+key)
 
+def direct_chatgpt(c,preview,allow):
+    """No network call until the user explicitly clicks a model refresh or send."""
+    from pipeline import siwc_auth as auth,siwc_provider as provider
+    from pipeline.provider_import import export_batch
+    st.subheader("ChatGPTプランによる直接評価（試験実装）")
+    st.caption("公式OAuth認証。対象プラン・利用許可が必要です。有料APIへの自動切替はありません。")
+    try:
+        directory=auth.config_dir()
+        status=auth.active_status(directory)
+    except (auth.AuthError,OSError,ValueError,KeyError,TypeError):
+        st.error("ローカル認証設定を読み込めません。")
+        return
+    if not status or not status["connected"]:
+        st.info("別ターミナルで python -m pipeline.siwc_auth login を実行し、公式ブラウザ認証後に再読み込みしてください。")
+        return
+    st.text("アクティブアカウント: "+(status["email"] or status["client_id"]))
+    if not status["sharing"]:
+        st.warning("ChatGPTプラン利用への同意がありません。直接評価はできません。")
+        return
+    client=status["client_id"]
+    if st.button("利用可能なモデルを取得",key="siwc_models"):
+        try:
+            st.session_state["siwc_catalog"]={"client":client,"models":provider.models(directory,client)}
+        except (auth.AuthError,OSError,ValueError,KeyError,TypeError):
+            st.session_state.pop("siwc_catalog",None)
+            st.error("モデル一覧を取得できません。再認証・プラン利用権限を確認してください。")
+    cached=st.session_state.get("siwc_catalog",{})
+    if cached.get("client")!=client or not cached.get("models"):
+        st.caption("モデル一覧を取得してから選択してください。")
+        return
+    choices=cached["models"]
+    model=st.selectbox("ChatGPTモデル",list(choices),format_func=lambda s:choices[s],key="siwc_model:"+client)
+    bid=preview["batch_id"]
+    consent=st.checkbox("このバッチをOpenAIへ送信し、選択したアカウントのChatGPTプラン利用枠を消費することを確認しました。",
+                        key="siwc_send:"+client+":"+bid+":"+model)
+    if len(preview["records"])>provider.LIMIT:
+        st.info("初期版の直接評価は1回5件までです。最大件数を変更してください。")
+    if st.button("ChatGPTで評価を実行",disabled=not allow or not consent or len(preview["records"])>provider.LIMIT,key="siwc_execute"):
+        try:
+            # Freeze exactly the previewed batch; a changed source must not be sent.
+            from pipeline.provider_import import put
+            from pipeline.__main__ import canonical
+            # The request was derived from a verified Silver artifact and explicitly selected.
+            receipt={"run_id":st.session_state["external_run"],"offset":st.session_state["external_offset"],
+                     "limit":st.session_state["external_limit"],"batch":preview}
+            put(c.root,"evaluation_batches",bid,"request.json",canonical(receipt))
+            with st.spinner("ChatGPT評価を実行中"):
+                paths=provider.evaluate_batch(c.root,directory,bid,model,client,True)
+            st.success(f"{len(paths)}件の評価を保存しました。Review Workspaceを確認してください。")
+        except auth.RequestError as exc:
+            st.error("ChatGPT推論が完了しませんでした: "+str(exc))
+            if exc.request_id: st.text("Request ID: "+exc.request_id)
+            st.caption("利用枠・再認証・対応モデルを確認してください。自動再試行や別課金経路への切替はしません。")
+        except (auth.AuthError,OSError,ValueError,TypeError,KeyError,AttributeError):
+            st.error("直接評価を完了できませんでした。入力整合性、認証、応答形式を確認してください。")
+    st.caption("アカウントの切替・ログアウトはCLIで行います。認証情報はワークスペースや画面に保存しません。")
+
 def external_evaluation(c):
     from pipeline.provider_import import export_batch,import_results,json_obj,PROVIDERS,make_batch
     from pipeline.__main__ import canonical
     st.subheader("外部AI評価 / ローカルLLM不要")
-    st.caption("ChatGPT・Codex等に手動で依頼し、返されたJSONを取り込みます。ここから外部へ送信する通信は行いません。")
+    st.caption("JSONの手動取り込み、または明示的に許可したChatGPT直接評価を利用できます。")
     run=select_artifact(c.artifacts["silver"],"評価対象Silver実行","external_run")
     if not run: return
     a,b=st.columns(2)
@@ -316,7 +376,10 @@ def external_evaluation(c):
             st.success(f"{len(paths)}件を取り込みました。Review Workspaceで確認してください。")
         except (ValueError,OSError,TypeError,KeyError,AttributeError):
             st.error("取り込みを拒否しました。依頼ID、レコードID、入力ハッシュ、件数、スキーマを確認してください。")
-    st.caption("評価元・モデル名は申告情報です。認証済みモデルIDや実測トークン使用量ではありません。")
+    st.caption("手動取り込みの評価元・モデル名は申告情報です。")
+    st.divider()
+    if st.checkbox("公式ChatGPT直接評価を利用する",key="enable_siwc"):
+        direct_chatgpt(c,preview,allow)
 
 def provider_comparison(c):
     from pipeline.experiment_compare import group_imports,label_template,save_comparison
@@ -324,7 +387,7 @@ def provider_comparison(c):
     from pipeline.__main__ import canonical
     st.subheader("同一入力・同一人手ラベルでの比較")
     ids=sorted({e["metadata"]["batch_id"] for e in c.artifacts["evaluations"].values()
-                if e["metadata"].get("mode")=="manual_import"})
+                if e["metadata"].get("mode") in ("manual_import","siwc_direct")})
     if not ids:
         st.info("外部AI評価の取り込み後に比較できます。")
         return
