@@ -2504,5 +2504,219 @@
         "answer": "I'll try to come up with a few ideas."
       }
     }
+  ],
+  "comparisonGroups": [
+    {
+      "id": "understanding",
+      "label": "理解・納得・同意",
+      "intent": "分かったと言いたい",
+      "members": [
+        {
+          "expressionId": "c049",
+          "distinction": "情報や説明を理解した。賛成までは示さない。"
+        },
+        {
+          "expressionId": "c050",
+          "distinction": "具体的な指示や情報を把握した。くだけた応答。"
+        },
+        {
+          "expressionId": "c001",
+          "distinction": "相手の説明の筋が通っていると感じた。"
+        },
+        {
+          "expressionId": "c002",
+          "distinction": "相手の言いたいことや意図を理解した。"
+        },
+        {
+          "expressionId": "c051",
+          "distinction": "相手の立場や考えの背景を理解した。"
+        },
+        {
+          "expressionId": "c006",
+          "distinction": "相手の理由をもっともだと認める。"
+        },
+        {
+          "expressionId": "c052",
+          "distinction": "その点について賛成する。"
+        }
+      ]
+    },
+    {
+      "id": "clarification",
+      "label": "聞き返し・理解の確認",
+      "intent": "聞き取れない、または意味が分からない",
+      "members": [
+        {
+          "expressionId": "c013",
+          "distinction": "発言を聞き取れなかった。"
+        },
+        {
+          "expressionId": "c062",
+          "distinction": "同じ発言をもう一度言ってもらう。"
+        },
+        {
+          "expressionId": "c061",
+          "distinction": "説明の内容や論理を理解できていない。"
+        },
+        {
+          "expressionId": "c057",
+          "distinction": "特定の語や表現の意味を尋ねる。"
+        },
+        {
+          "expressionId": "c014",
+          "distinction": "自分が考えた解釈を相手に確認する。"
+        },
+        {
+          "expressionId": "c063",
+          "distinction": "説明を自分の言葉でまとめて確認する。"
+        }
+      ]
+    },
+    {
+      "id": "disagreement",
+      "label": "反対・留保",
+      "intent": "相手の意見に疑問を示したい",
+      "members": [
+        {
+          "expressionId": "c067",
+          "distinction": "軽い疑問を示す。"
+        },
+        {
+          "expressionId": "c021",
+          "distinction": "根拠や説明に十分納得していない。"
+        },
+        {
+          "expressionId": "c069",
+          "distinction": "懸念点を具体的に伝える。"
+        },
+        {
+          "expressionId": "c071",
+          "distinction": "主張の強さや範囲が行き過ぎていると伝える。"
+        },
+        {
+          "expressionId": "c068",
+          "distinction": "相手の視点を認めつつ、別の見方を示せる。"
+        }
+      ]
+    },
+    {
+      "id": "proposals",
+      "label": "提案の仕方",
+      "intent": "新しい行動や方法を提案したい",
+      "members": [
+        {
+          "expressionId": "c026",
+          "distinction": "名詞・動名詞などで選択肢を提示。"
+        },
+        {
+          "expressionId": "c075",
+          "distinction": "一緒に行う行動を提案。"
+        },
+        {
+          "expressionId": "c088",
+          "distinction": "仮に行動した場合を考えるよう促す。"
+        },
+        {
+          "expressionId": "c027",
+          "distinction": "提案が合理的か相手と検討する。"
+        }
+      ]
+    },
+    {
+      "id": "past-and-habit",
+      "label": "過去の習慣・現在の慣れ",
+      "intent": "習慣や慣れについて話したい",
+      "members": [
+        {
+          "expressionId": "c079",
+          "distinction": "以前の習慣や状態。後ろは動詞の原形。"
+        },
+        {
+          "expressionId": "c080",
+          "distinction": "現在慣れていること。後ろは名詞・動名詞。"
+        },
+        {
+          "expressionId": "c033",
+          "distinction": "技能のコツを徐々につかんでいる。"
+        },
+        {
+          "expressionId": "c081",
+          "distinction": "最近継続して努力している。習得済みとは限らない。"
+        }
+      ]
+    },
+    {
+      "id": "investigation",
+      "label": "問題の調査・解決",
+      "intent": "分からないことを調べたい",
+      "members": [
+        {
+          "expressionId": "c092",
+          "distinction": "これから問題を調査する。解決を保証しない。"
+        },
+        {
+          "expressionId": "c104",
+          "distinction": "考えて答えや仕組みを理解する。"
+        },
+        {
+          "expressionId": "c108",
+          "distinction": "新しい案や解決策を考え出す。"
+        },
+        {
+          "expressionId": "c040",
+          "distinction": "可能性をまだ排除できない。"
+        },
+        {
+          "expressionId": "c086",
+          "distinction": "判断を下すには情報が不足している。"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "label": "考える時間と後日の返答",
+      "intent": "すぐ答えられない",
+      "members": [
+        {
+          "expressionId": "c018",
+          "distinction": "短い時間を取る。くだけた表現。"
+        },
+        {
+          "expressionId": "c066",
+          "distinction": "少し考える時間を取る。"
+        },
+        {
+          "expressionId": "c028",
+          "distinction": "確認などの後で返事すると伝える。"
+        }
+      ]
+    },
+    {
+      "id": "empathy",
+      "label": "共感・喜び・安堵",
+      "intent": "相手の知らせに気持ちを伝えたい",
+      "members": [
+        {
+          "expressionId": "c005",
+          "distinction": "相手が経験した苦労に共感する。"
+        },
+        {
+          "expressionId": "c099",
+          "distinction": "似た経験などから相手の気持ちに共感する。"
+        },
+        {
+          "expressionId": "c097",
+          "distinction": "良い知らせを聞いてうれしいと伝える。"
+        },
+        {
+          "expressionId": "c054",
+          "distinction": "心配が解消して安心したと伝える。"
+        },
+        {
+          "expressionId": "c100",
+          "distinction": "今後の良い結果を願う。"
+        }
+      ]
+    }
   ]
 }
