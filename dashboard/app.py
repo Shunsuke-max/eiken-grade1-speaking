@@ -515,11 +515,53 @@ def provider_comparison(c):
         st.error("比較できません。バッチ、全件の評価結果、共通人手ラベルを確認してください。")
     st.caption("モデルの正答率ではなく、ソース文の品質問題検出を比較します。unknownは合格扱いしません。モデル名は申告情報です。")
 
+def alignment_experiments(c):
+    from pipeline.experiment_alignment import sweep
+    from pipeline.provider_import import json_obj
+    from pipeline.__main__ import canonical,digest
+    from dashboard.catalog import HASH,safe_bytes
+    st.subheader("翻訳アラインメントの比較・閾値探索")
+    scores=c.artifacts["embedding"]
+    if not scores:
+        st.info("保存済み類似度行列が必要です。")
+        return
+    selected=st.multiselect("比較する類似度行列",list(scores),format_func=lambda k:short(k)+" / "+scores[k]["sheet"],key="sweep_matrices",max_selections=10)
+    labels=st.file_uploader("翻訳対応の人手ラベルJSON",type=["json"],key="sweep_labels")
+    thresholds=st.text_input("閾値（カンマ区切り）","0.50, 0.60, 0.65, 0.70, 0.80",key="sweep_threshold")
+    if st.button("閾値比較を保存",disabled=not selected or labels is None,key="sweep_run"):
+        try:
+            path=sweep(c.root,selected,json_obj(labels.getvalue()),[float(x) for x in thresholds.split(",")])
+            st.success("実験保存: "+short(path.parent.name))
+        except (ValueError,OSError,KeyError,TypeError):
+            st.error("同じ入力・人手ラベル・閾値の形式を確認してください。")
+    reports={}
+    directory=c.root/"alignment_experiments"
+    if directory.is_dir() and not directory.is_symlink():
+        for folder in sorted(directory.iterdir()):
+            if not HASH.fullmatch(folder.name): continue
+            try:
+                report=json_obj(safe_bytes(c.root,folder/"report.json"))
+                if digest(canonical(report))==folder.name and digest(safe_bytes(c.root,folder/"labels.json"))==report["labels_sha256"]:
+                    reports[folder.name]=report
+            except (ValueError,OSError,KeyError,TypeError): continue
+    key=select_artifact(reports,"保存済み閾値実験","sweep_saved")
+    if key:
+        report=reports[key]
+        st.caption("split: "+report["split"]+" / 共通ラベル "+short(report["labels_sha256"]))
+        data=[{"類似度行列":short(r["score_id"]),**v} for r in report["reports"] for v in r["results"]]
+        table(data)
+        frame=pd.DataFrame([v for v in data if "threshold" in v])
+        if not frame.empty:
+            st.line_chart(frame.pivot(index="threshold",columns="類似度行列",values="f1"))
+        st.caption("validationで閾値を選び、独立testで固定閾値を評価してください。testを見て閾値を選ばないこと。")
+
 def experiments(c):
     st.header("Experiment Lab")
     external_evaluation(c)
     st.divider()
     provider_comparison(c)
+    st.divider()
+    alignment_experiments(c)
     st.divider()
     st.subheader("既存ベンチマーク")
     st.caption("保存されたベンチマークのみ。実データか合成データかは入力・ラベルの出典を確認してください。異なるsplitやラベルを無条件に比較しません。")
