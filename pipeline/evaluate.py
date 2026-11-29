@@ -75,7 +75,7 @@ def model_digest(model):
         raise ValueError("Local model not found or ambiguous; use exact installed name:tag")
     return matches[0]
 
-def evaluate(record, root, model, revision, server_version, call=api):
+def evaluate(record, root, model, revision, server_version, call=api, verify=None):
     if record.get("kind") not in ("vocabulary","memorization","slang") or not nonempty(record.get("en")):
         raise ValueError("Record not eligible for language evaluation")
     source={"record_id":record["record_id"],"en":record["en"],"ja":record.get("ja",""),"kind":record["kind"]}
@@ -102,6 +102,7 @@ def evaluate(record, root, model, revision, server_version, call=api):
         raise ValueError("Absent translation must be unknown")
     output={"record_id":source["record_id"],"metadata":metadata,"result":result,
             "result_sha256":digest(canonical(result)),"raw_model_output":raw,"status":"review_required"}
+    if verify is not None: verify()
     write_once(path,canonical(output))
     return path
 
@@ -121,10 +122,12 @@ def main():
     version=api("/api/version")["version"]
     rows=[json.loads(line) for line in Path(args.records).read_text(encoding="utf-8").splitlines() if line.strip()]
     eligible=[r for r in rows if r.get("kind") in ("vocabulary","memorization","slang") and nonempty(r.get("en"))]
+    def verify():
+        if model_digest(args.model)!=revision or api("/api/version")["version"]!=version:
+            raise ValueError("Model or server version changed")
     for r in eligible[args.offset:args.offset+args.limit]:
-        if model_digest(args.model)!=revision: raise ValueError("Model changed")
-        path=evaluate(r,root,args.model,revision,version)
-        if model_digest(args.model)!=revision: raise ValueError("Model changed; discard affected cache")
+        verify()
+        path=evaluate(r,root,args.model,revision,version,verify=verify)
         print(path)
 
 if __name__=="__main__":
