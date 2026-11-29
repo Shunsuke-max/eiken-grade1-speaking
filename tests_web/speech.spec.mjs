@@ -57,3 +57,31 @@ test("no speech API preserves text learning",async({page})=>{
  await page.locator("#reveal").click();
  await expect(page.locator("#answer")).toBeVisible();
 });
+
+test("every example has a visible, dedicated primary play action on desktop and mobile",async({page})=>{
+ await fakeSpeech(page);await page.goto(url);
+ await expect(page.locator("#total")).toHaveText("108");
+ for(const collection of ["conversation","eiken"]){
+  await page.locator("#"+collection).click();
+  await expect(page.locator("#total")).toHaveText(collection==="conversation"?"108":"300");
+  const cards=page.locator(".example");
+  const buttons=page.locator(".example-head button[data-kind=example]");
+  await expect(buttons).toHaveCount(collection==="conversation"?168:900);
+  expect(await cards.count()).toBe(await buttons.count());
+  for(const width of [1280,390]){
+   await page.setViewportSize({width,height:844});
+   const first=cards.first(),button=first.locator(".example-head button");
+   await expect(button).toBeVisible();
+   await expect(button.locator(".play-label")).toHaveText("例文を再生");
+   const box=await button.boundingBox();
+   expect(box.height).toBeGreaterThanOrEqual(44);
+   await button.click();
+   await expect(button.locator(".stop-label")).toBeVisible();
+   await expect(first.locator(".example-feedback")).toHaveText("読み上げ中…");
+   await page.evaluate(()=>window.__speech.end());
+   await expect(button.locator(".play-label")).toBeVisible();
+   await expect(first.locator(".example-feedback")).toHaveText("読み上げが終了しました。");
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  }
+ }
+});
