@@ -1,0 +1,59 @@
+import {test,expect} from "@playwright/test";
+const url="http://127.0.0.1:8765/";
+async function fakeSpeech(page){
+ await page.addInitScript(()=>{
+  const records=[];let current=null;
+  const voices=[{voiceURI:"us",name:"Test US",lang:"en-US",localService:true,default:true},{voiceURI:"uk",name:"Test UK",lang:"en-GB",localService:true},{voiceURI:"jp",name:"Test JP",lang:"ja-JP",localService:true}];
+  const synth={getVoices:()=>voices,addEventListener:()=>{},cancel(){if(current){const u=current;current=null;u.onerror?.({error:"canceled"});}},speak(u){current=u;records.push({text:u.text,rate:u.rate,lang:u.lang,voice:u.voice?.voiceURI});u.onstart?.();}};
+  Object.defineProperty(window,"speechSynthesis",{value:synth,configurable:true});
+  Object.defineProperty(window,"SpeechSynthesisUtterance",{value:class{constructor(text){this.text=text;}},configurable:true});
+  window.__speech={records,end(){const u=current;current=null;u?.onend?.();},active:()=>!!current};
+ });
+}
+test("speech controls and practice do not reveal the answer",async({page})=>{
+ await fakeSpeech(page);await page.goto(url);
+ const phrase=page.locator('[data-kind="phrase"]').first();
+ await expect(phrase).toBeEnabled();
+ await page.locator("#speech-voice").selectOption("uk");
+ await page.locator("#speech-rate").selectOption("0.75");
+ const expected=await phrase.getAttribute("data-speech");
+ await phrase.click();
+ expect(await page.evaluate(()=>window.__speech.records.at(-1))).toEqual({text:expected,rate:0.75,lang:"en-GB",voice:"uk"});
+ await expect(phrase).toHaveAttribute("aria-pressed","true");
+ await phrase.click();
+ await expect(phrase).toHaveAttribute("aria-pressed","false");
+ const dialog=page.locator('[data-kind="dialogue"]').first();
+ await dialog.click();
+ expect(await page.evaluate(()=>window.__speech.records.at(-1).text)).toBe((await dialog.getAttribute("data-speech")).trim());
+ await page.evaluate(()=>window.__speech.end());
+ await expect(dialog).toHaveAttribute("aria-pressed","false");
+ await page.locator(".card").first().getByRole("button",{name:"この表現を練習"}).click();
+ await expect(page.locator("#answer")).toBeHidden();
+ const partner=page.locator("#partner-speech");
+ await expect(partner).toBeVisible();
+ await partner.click();
+ expect(await page.evaluate(()=>window.__speech.records.at(-1).text)).toBe((await partner.getAttribute("data-speech")).trim());
+ await expect(page.locator("#answer")).toBeHidden();
+ await page.locator("#reveal").click();
+ await page.locator('[data-kind="practice-answer"]').click();
+ expect(await page.evaluate(()=>window.__speech.records.at(-1).text)).toBe(await page.locator("#answer .english").textContent());
+ await page.locator("#next").click();
+ expect(await page.evaluate(()=>window.__speech.active())).toBe(false);
+ await expect(page.locator("#answer")).toBeHidden();
+ await page.locator("#eiken").click();
+ await expect(page.locator("#total")).toHaveText("300");
+ await expect(page.locator('[data-kind="example"]').first()).toBeEnabled();
+ await page.locator('[data-kind="example"]').first().click();
+ await page.locator("#speech-stop").click();
+ expect(await page.evaluate(()=>window.__speech.active())).toBe(false);
+});
+test("no speech API preserves text learning",async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(window,"speechSynthesis",{value:undefined,configurable:true}));
+ await page.goto(url);
+ await expect(page.locator("#speech-status")).toContainText("対応していません");
+ await expect(page.locator('[data-kind="phrase"]').first()).toBeDisabled();
+ await page.locator("#random").click();
+ await expect(page.locator("#practice")).toBeVisible();
+ await page.locator("#reveal").click();
+ await expect(page.locator("#answer")).toBeVisible();
+});
