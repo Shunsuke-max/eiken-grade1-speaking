@@ -43,7 +43,7 @@ def model_fingerprint(path):
         raise ValueError("Empty model directory")
     return digest(canonical(files))
 
-def make_scores(payload, sheet_name, encoder, metadata, batch_size=32):
+def make_scores(payload, sheet_name, encoder, metadata, batch_size=32, matrix_fn=None):
     en, ja = bilingual_rows(payload, sheet_name)
     vectors = encoder([s for _,s in en+ja], batch_size)
     if len(vectors) != len(en)+len(ja):
@@ -59,8 +59,11 @@ def make_scores(payload, sheet_name, encoder, metadata, batch_size=32):
     if len({len(v) for v in vectors}) != 1:
         raise ValueError("Embedding dimension mismatch")
     # Rounded frozen scores make the subsequent alignment replayable.
-    scores = [[round(max(-1.0,min(1.0,sum(x*y for x,y in zip(a,b)))),6)
-               for b in vectors[len(en):]] for a in vectors[:len(en)]]
+    if matrix_fn is None:
+        scores = [[round(max(-1.0,min(1.0,sum(x*y for x,y in zip(a,b)))),6)
+                   for b in vectors[len(en):]] for a in vectors[:len(en)]]
+    else:
+        scores = matrix_fn(vectors[:len(en)],vectors[len(en):])
     return {"snapshot_id":digest(canonical(payload)), "sheet":sheet_name,
             "english_rows":[r for r,_ in en], "japanese_rows":[r for r,_ in ja],
             "scores":scores, "metadata":metadata, "batch_size":batch_size}
@@ -85,7 +88,9 @@ def local_scores(payload, sheet_name, model_dir, batch_size=32):
         with torch.inference_mode():
             return model.encode(strings, batch_size=batch, show_progress_bar=False,
                                 convert_to_numpy=True).astype(np.float64).tolist()
-    output = make_scores(payload, sheet_name, encode, metadata, batch_size)
+    def matrix(a,b):
+        return np.round(np.clip(np.asarray(a,dtype=np.float64) @ np.asarray(b,dtype=np.float64).T,-1,1),6).tolist()
+    output = make_scores(payload, sheet_name, encode, metadata, batch_size, matrix)
     if model_fingerprint(model_dir) != before:
         raise ValueError("Model changed during inference")
     return output
