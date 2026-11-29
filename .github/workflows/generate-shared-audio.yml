@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 'Maximum new clips (0 = all missing)'
+        description: 'Maximum new clips PER shard (0 = all missing)'
         type: number
         default: 0
   push:
@@ -12,6 +12,8 @@ on:
       - 'data/conversation.json'
       - 'data/eiken.json'
       - 'scripts/shared-audio-plan.mjs'
+      - 'scripts/shared-audio-checkpoints.mjs'
+      - 'scripts/audio-checkpoint-cli.mjs'
       - 'scripts/generate-shared-audio.mjs'
       - 'assets/kokoro-worker.mjs'
       - '.github/workflows/generate-shared-audio.yml'
@@ -19,27 +21,115 @@ concurrency:
   group: shared-audio-release
   cancel-in-progress: false
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
-  generate:
+  plan:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    outputs:
+      plan_id: ${{ steps.plan.outputs.id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: plan
+        run: echo "id=$(node scripts/audio-checkpoint-cli.mjs id)" >> "$GITHUB_OUTPUT"
+  generate:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Generate missing public clips
+      - name: Restore durable checkpoint and generate missing clips
         env:
+          PLAN_ID: ${{ needs.plan.outputs.plan_id }}
+          AUDIO_SHARD: ${{ matrix.shard }}
           LIMIT: ${{ inputs.limit || 0 }}
         run: |
+          set -euo pipefail
+          [[ "$PLAN_ID" =~ ^[a-f0-9]{64}$ ]]
+          test "$(node scripts/audio-checkpoint-cli.mjs id)" = "$PLAN_ID"
+          export AUDIO_CHECKPOINT_REF="refs/heads/audio-checkpoint/$PLAN_ID/$AUDIO_SHARD"
+          export AUDIO_CHECKPOINT_WORKTREE="$RUNNER_TEMP/audio-shard-$AUDIO_SHARD"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Distinguish no matching ref (exit 2) from a failed network request.
+          set +e
+          remote=$(git ls-remote --exit-code origin "$AUDIO_CHECKPOINT_REF")
+          status=$?
+          set -e
+          if [ "$status" = 0 ]; then
+            git fetch --no-tags origin "$AUDIO_CHECKPOINT_REF"
+            git worktree add --detach "$AUDIO_CHECKPOINT_WORKTREE" FETCH_HEAD
+          elif [ "$status" = 2 ]; then
+            git worktree add --detach "$AUDIO_CHECKPOINT_WORKTREE" "$GITHUB_SHA"
+          else
+            exit "$status"
+          fi
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/shared-audio-server.log 2>&1 &
           node scripts/generate-shared-audio.mjs "$LIMIT"
+          echo "Checkpoint: `$AUDIO_CHECKPOINT_REF`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-audio-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/audio-shard-${{ matrix.shard }}/shared-audio/
+          if-no-files-found: ignore
+          retention-days: 7
+  assemble:
+    needs: [plan, generate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and assemble checkpoint branches
+        env:
+          PLAN_ID: ${{ needs.plan.outputs.plan_id }}
+          LIMIT: ${{ inputs.limit || 0 }}
+        run: |
+          set -euo pipefail
+          [[ "$PLAN_ID" =~ ^[a-f0-9]{64}$ ]]
+          test "$(node scripts/audio-checkpoint-cli.mjs id)" = "$PLAN_ID"
+          root="$RUNNER_TEMP/audio-assembly"
+          mkdir -p "$root"
+          for shard in {0..7}; do
+            ref="refs/heads/audio-checkpoint/$PLAN_ID/$shard"
+            git fetch --no-tags origin "$ref"
+            mkdir -p "$root/$shard"
+            git archive FETCH_HEAD shared-audio | tar -x -C "$root/$shard"
+          done
+          # Full runs must contain every planned key; limited runs may be partial.
+          partial=1
+          if [ "$LIMIT" = 0 ]; then partial=0; fi
+          node scripts/audio-checkpoint-cli.mjs assemble "$root" "$partial"
+          rm -rf shared-audio
+          cp -a "$root/assembled" shared-audio
       - uses: actions/upload-artifact@v4
         with:
           name: shared-audio-release
@@ -61,6 +151,6 @@ jobs:
           git commit -m "Update shared Kokoro audio cache"
           git push origin "HEAD:refs/heads/$branch"
           echo "Review branch: https://github.com/${GITHUB_REPOSITORY}/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
-          if ! gh pr create --base main --head "$branch" --title "Update shared Kokoro audio cache" --body "Generated from public corpus only. Review manifest, sample audio and diff before merging. No human listening approval is implied."; then
+          if ! gh pr create --base main --head "$branch" --title "Update shared Kokoro audio cache" --body "Verified public corpus cache. Review manifest, sample audio and diff before merging. No human listening approval is implied."; then
             echo "Automatic PR creation unavailable. Open a PR from the review branch manually." >> "$GITHUB_STEP_SUMMARY"
           fi

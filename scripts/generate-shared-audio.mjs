@@ -1,15 +1,22 @@
 import {chromium} from "@playwright/test";
 import {readFileSync,writeFileSync,mkdirSync,renameSync,existsSync,readdirSync,unlinkSync} from "node:fs";
 import {spawnSync} from "node:child_process";
-import {join} from "node:path";
+import {join,resolve,dirname} from "node:path";
+import {shardJobs,assemble,planId} from "./shared-audio-checkpoints.mjs";
 import {plan,hash,empty,VERSION} from "./shared-audio-plan.mjs";
 const limit=Number(process.argv[2]??"0");
 if(!Number.isSafeInteger(limit)||limit<0||limit>5000)throw Error("Limit must be 0 (all) or 1–5000");
-const dir="shared-audio",clips=join(dir,"clips"),manifestPath=join(dir,"manifest.json");
+const shard=process.env.AUDIO_SHARD===undefined?null:Number(process.env.AUDIO_SHARD);
+const worktree=process.env.AUDIO_CHECKPOINT_WORKTREE;
+const ref=process.env.AUDIO_CHECKPOINT_REF;
+if((worktree||ref)&&(shard===null||!worktree||ref!==`refs/heads/audio-checkpoint/${planId()}/${shard}`))throw Error("Invalid checkpoint configuration");
+const dir=worktree?join(resolve(worktree),"shared-audio"):"shared-audio",clips=join(dir,"clips"),manifestPath=join(dir,"manifest.json");
+const jobs=shard===null?plan():shardJobs(plan(),shard);
+if(worktree)assemble(jobs,[resolve("shared-audio"),dir],dir);
 mkdirSync(clips,{recursive:true});
 const old=existsSync(manifestPath)?JSON.parse(readFileSync(manifestPath,"utf8")):empty();
 if(old.schemaVersion!==1||old.identityVersion!==VERSION||old.codec!=="mp3"||!old.entries||Array.isArray(old.entries))throw Error("Unsupported manifest");
-const jobs=plan(),allowed=new Set(jobs.map(j=>j.key)),manifest=empty();
+const allowed=new Set(jobs.map(j=>j.key)),manifest=empty();
 function valid(key,entry){
  try{const b=readFileSync(join(clips,key+".mp3"));return b.length===entry.bytes&&b.length>=128&&b.length<=2*1024*1024&&hash(b)===entry.sha256&&Number.isFinite(entry.duration)&&entry.duration>0&&entry.duration<=360;}catch{return false;}
 }
@@ -20,6 +27,16 @@ function checkpoint(){
  const sorted=Object.fromEntries(Object.entries(manifest.entries).sort(([a],[b])=>a.localeCompare(b)));
  writeFileSync(manifestPath+".tmp",JSON.stringify({...manifest,entries:sorted},null,2)+"\n");
  renameSync(manifestPath+".tmp",manifestPath);
+}
+function git(...args){const p=spawnSync("git",["-C",resolve(worktree),...args],{stdio:"inherit",timeout:120000});if(p.error||p.status!==0)throw Error("Checkpoint git operation failed: "+args[0]);}
+function persist(){
+ if(!worktree)return;
+ git("add","--","shared-audio");
+ const diff=spawnSync("git",["-C",resolve(worktree),"diff","--cached","--quiet"]);
+ if(diff.status===1)git("commit","-m",`Audio checkpoint ${shard}: ${Object.keys(manifest.entries).length}/${jobs.length}`);
+ else if(diff.status!==0)throw Error("Checkpoint diff failed");
+ git("push","origin","HEAD:"+ref);
+ console.log("DURABLE_CHECKPOINT",JSON.stringify({shard,available:Object.keys(manifest.entries).length,total:jobs.length,ref}));
 }
 console.log("SHARED_AUDIO_PLAN",JSON.stringify({total:jobs.length,reusable:jobs.length-pending.length,selected:selected.length,byKind:Object.fromEntries(["example","phrase","question","dialogue"].map(k=>[k,jobs.filter(j=>j.kind===k).length]))}));
 if(selected.length){
@@ -54,9 +71,10 @@ if(selected.length){
    const target=join(clips,j.key+".mp3");writeFileSync(target+".tmp",mp3);renameSync(target+".tmp",target);
    manifest.entries[j.key]={sha256:hash(mp3),bytes:mp3.length,duration:result.duration};
    checkpoint();count++;
+   if(count%50===0)persist();
    if(count<=5||count%25===0)console.log("SHARED_AUDIO_PROGRESS",JSON.stringify({count,total:selected.length,key:j.key,kind:j.kind,bytes:mp3.length,seconds:result.duration,rtf:result.elapsed/1000/result.duration}));
   }
- }finally{await browser.close();}
+ }finally{try{await browser.close();}finally{checkpoint();persist();}}
 }
 checkpoint();
 // Remove only content-addressed audio files no longer referenced by the public corpus.
@@ -64,4 +82,5 @@ for(const name of readdirSync(clips))if(/^[0-9a-f]{64}\.mp3$/.test(name)&&!allow
 for(const [key,entry] of Object.entries(manifest.entries))if(!allowed.has(key)||!valid(key,entry))throw Error("Invalid shared artifact");
 const bytes=Object.values(manifest.entries).reduce((n,r)=>n+r.bytes,0);
 if(bytes>300*1024*1024)throw Error("Shared audio budget exceeded");
+persist();
 console.log("SHARED_AUDIO_RESULT",JSON.stringify({available:Object.keys(manifest.entries).length,total:jobs.length,generated:selected.length,bytes,complete:Object.keys(manifest.entries).length===jobs.length}));
