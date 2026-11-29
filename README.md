@@ -68,3 +68,18 @@ APIキー・追加のサーバー・音声ファイルは不要。端末にあ�
 
 出典: https://github.com/hexgrad/kokoro/tree/main/kokoro.js / https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX / https://www.npmjs.com/package/kokoro-js/v/1.2.1
 CIではネットワーク・実モデルに依存しないWorker/Audioモックを使用する。これは本物のKokoro発声・速度の検証ではない。初回取得のCORS、端末ごとの実行可否、音声品質は実機で確認する。
+
+## 共有音声キャッシュ（GitHub Pages）
+
+Kokoro音声では、メモリ → IndexedDB → 同一オリジンの shared-audio/manifest.json と MP3 → 未生成時のブラウザ内推論、の順に利用する。共有ファイルのサイズとSHA-256を検証し、不一致、404、通信失敗、マニフェスト不一致時には従来の生成経路を使う。共有ヒット時はモデル取得も推論も不要。ダウンロード済みMP3も個別キャッシュに保存する。再生速度変更では別ファイルを生成しない。標準音声は従来通り初期設定（AI音声は明示選択）。
+
+生成対象は公開済み data/conversation.json と data/eiken.json の英文のみ。既定話者（B/例文/表現=af_heart、A=am_michael）を対象に、例文・フレーズ・質問・対話全体のキーを重複排除する。その他の話者はオンデマンド生成。既存のKokoro Worker (kokoro-js 1.2.1, q8/WASM) を使い、24kHz mono 64kbps MP3に変換し、無音チェック・MP3デコード・ハッシュ検証を実施する。上流モデルのrevisionは未固定で、同一ハッシュキーは生成設定とテキストを表す（バイナリの同一性は別途SHA-256で検証）。
+
+### 生成・公開手順
+
+- PRの Shared audio pilot は公開英文3件の実生成を試し、成果物を7日間保存する（公開はしない）。
+- mainの対象変更時、または Generate shared audio release の手動実行時に、不足分を生成する。limit=0 は全不足分、正の値は上限件数。全件初回生成は長時間を要する場合がある。最大300MiBの共有音声予算を設ける。
+- GitHub Actionsは音声ファイルとマニフェストを成果物として保存し、audio-cache/ から始まるレビュー用ブランチを作成する。mainを直接書き換えない。PRの自動作成がリポジトリ設定で制限される場合は実行サマリーの比較URLから手動作成する。生成されたブランチの英文対応、ファイル差分、試聴、権利を確認した上で人間がマージする。GitHub Pagesの配信後に共有再生を確認する。
+- マニフェストが空の場合、共有音声はまだ存在しない。モデルや学習データの私的なアップロード、利用者の音声の送信、サーバー契約は不要。GitHub PagesとActionsの利用制限は遵守する。
+
+ローカル検証: Node 22、ffmpeg、Playwright Chromiumを準備し、別ターミナルで python3 -m http.server 8765 --bind 127.0.0.1 を起動して node scripts/generate-shared-audio.mjs 3 を実行する。生成結果は shared-audio/ に出力される。生成済みの正常なファイルは再生成しない。レビュー後に公開すること。ブラウザの共有キャッシュテストでは音声再生APIをモックし、実MP3生成は別のpilotで確認する。
