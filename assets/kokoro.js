@@ -102,6 +102,7 @@
  }
  async function play(parts,rate,callbacks){
   stop();const id=epoch, version=cacheEpoch;
+  parts=parts.map(p=>({text:p.text.trim(),voice:p.voice}));
   const identity=JSON.stringify([VERSION,parts]);
   // Warm memory cache can replay synchronously within the user's click gesture.
   const hot=memory.get(identity);if(hot){playRecord(hot,rate,callbacks,id,"メモリキャッシュ");return;}
