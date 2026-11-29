@@ -85,3 +85,60 @@ test("every example has a visible, dedicated primary play action on desktop and 
   }
  }
 });
+
+test("optional AI engine uses local worker, two voices, cancellation and cache",async({page})=>{
+ await fakeSpeech(page);
+ await page.addInitScript(()=>{
+  window.__aiCalls=[];window.__terminated=0;window.__aiFail=false;window.__aiDelay=false;
+  class WorkerMock{
+   constructor(){this.dead=false;}
+   terminate(){this.dead=true;window.__terminated++;}
+   postMessage(m){
+    window.__aiCalls.push(m);
+    if(window.__aiDelay)return;
+    setTimeout(()=>{if(this.dead)return;
+     if(window.__aiFail){this.onmessage({data:{id:m.id,type:"error"}});return;}
+     const b=new Blob([new Uint8Array(100)],{type:"audio/wav"});
+     this.onmessage({data:{id:m.id,type:"result",blob:b,duration:1,elapsed:10}});
+    },10);
+   }
+  }
+  Object.defineProperty(window,"Worker",{value:WorkerMock});
+  class AudioMock{
+   constructor(url){this.src=url;}
+   play(){this.onplaying?.();return Promise.resolve();}
+   pause(){}removeAttribute(){}load(){}
+  }
+  Object.defineProperty(window,"Audio",{value:AudioMock});
+ });
+ await page.goto(url);
+ await expect(page.locator("#total")).toHaveText("108");
+ await expect(page.locator("#speech-engine")).toHaveValue("browser");
+ expect(await page.evaluate(()=>window.__aiCalls.length)).toBe(0);
+ const dialogue=page.locator('[data-kind="dialogue"]').first(),button=page.locator('[data-kind="example"]').first();
+ await page.locator("#speech-engine").selectOption("ai");
+ await page.locator("#ai-voice").selectOption("bf_emma");
+ await page.locator("#ai-partner").selectOption("am_michael");
+ await dialogue.click();
+ await expect(page.locator("#speech-status")).toContainText("新規生成");
+ const request=await page.evaluate(()=>window.__aiCalls[0]);
+ expect(request.parts.map(x=>x.voice)).toEqual(["am_michael","bf_emma"]);
+ expect(request.parts.map(x=>x.text).join("\n")).toBe(await dialogue.getAttribute("data-speech"));
+ await dialogue.click();
+ await dialogue.click();
+ await expect(page.locator("#speech-status")).toContainText("キャッシュ");
+ expect(await page.evaluate(()=>window.__aiCalls.length)).toBe(1);
+ await dialogue.click();
+ await page.evaluate(()=>window.__aiDelay=true);
+ await button.click();
+ await expect.poll(()=>page.evaluate(()=>window.__aiCalls.length)).toBe(2);
+ await button.click();
+ expect(await page.evaluate(()=>window.__terminated)).toBeGreaterThan(0);
+ await page.evaluate(()=>{window.__aiDelay=false;window.__aiFail=true;});
+ await page.locator("#speech-engine").selectOption("auto");
+ await button.click();
+ await expect(page.locator("#speech-status")).toContainText("標準音声で読み上げ中");
+ await button.click();
+ await page.locator("#ai-clear").click();
+ await expect(page.locator("#speech-status")).toContainText("削除しました");
+});
