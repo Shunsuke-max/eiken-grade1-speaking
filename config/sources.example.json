@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "id": "example_feed",
+      "kind": "rss",
+      "url": "https://example.org/feed.xml",
+      "rights": "permission_confirmed",
+      "rights_note": "REPLACE with actual documented permission; example is intentionally disabled",
+      "approved": false
+    }
+  ]
+}
