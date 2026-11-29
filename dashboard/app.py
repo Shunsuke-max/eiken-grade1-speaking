@@ -82,6 +82,21 @@ def collection_panel(c):
             except (ValueError,OSError,KeyError,TypeError):
                 st.error("原文の取り込みに失敗しました。")
     try:
+        from dashboard.catalog import HASH,safe_bytes
+        from pipeline.__main__ import canonical,digest
+        run_dir=c.root/"collection_runs"
+        if run_dir.is_dir() and not run_dir.is_symlink():
+            history=[]
+            for folder in sorted(run_dir.iterdir()):
+                if not HASH.fullmatch(folder.name): continue
+                try:
+                    report=json_obj(safe_bytes(c.root,folder/"report.json"))
+                    if digest(canonical(report))==folder.name:
+                        for item in report.get("sources",report.get("results",[])):
+                            history.append({"日時":report["at"],"ソース":item["source_id"],"状態":item["state"],"取得文書":len(item["documents"])})
+                except (ValueError,OSError,KeyError,TypeError): continue
+            st.subheader("定期収集履歴")
+            table(sorted(history,key=lambda r:r["日時"],reverse=True)[:200])
         docs=documents(c.root)
         st.metric("原文バージョン数",len(docs))
         table([{"ID":short(k),"ソース":v["source"]["id"],"タイトル":v["title"],"URL":v["url"],"権利":v["source"]["rights"]} for k,v in docs.items()])
