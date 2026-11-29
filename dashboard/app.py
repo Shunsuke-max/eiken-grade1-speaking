@@ -1,0 +1,223 @@
+"""Expression Lab — a local, read-only Streamlit control center."""
+from pathlib import Path
+import os
+from collections import Counter
+import sys
+
+# Streamlit executes this script directly, not as a package module.
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import streamlit as st
+import pandas as pd
+from dashboard.catalog import scan, LAYERS
+
+PAGES=("Overview","Sources","Pipeline","Data Quality","Review Workspace","Experiment Lab","Releases")
+LABELS={"bronze":"取得・スナップショット","silver":"正規化・検査","embedding":"意味的類似度","alignment":"翻訳アラインメント",
+        "evaluations":"LLM評価","reviews":"人手レビュー","benchmarks":"性能評価","gold":"Gold公開候補"}
+def short(value):
+    return str(value)[:12]
+
+def table(rows):
+    if rows: st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch")
+    else: st.info("対象データがありません。")
+
+def select_artifact(items,label,key):
+    if not items:
+        st.info("該当する検証済み成果物がありません。")
+        return None
+    return st.selectbox(label,list(items),format_func=short,key=key)
+
+def percent(n,d):
+    return f"{n/d:.1%}" if d else "—"
+
+def metric_row(items):
+    for col,(label,value,help_text) in zip(st.columns(len(items)),items):
+        col.metric(label,value,help=help_text)
+
+def overview(c):
+    st.header("Overview")
+    st.caption("観測されたローカル成果物の件数。実行中のジョブや公開サイトの状態ではありません。")
+    a=c.artifacts
+    metric_row([("入力スナップショット",len(a["bronze"]),"有効なBronzeファイル"),
+                ("検査結果",len(a["silver"]),"異なるSilver実行IDの数"),
+                ("LLM評価ファイル",len(a["evaluations"]),"モデル・設定ごとの成果物数"),
+                ("Gold候補",len(a["gold"]),"公開済み件数ではありません")])
+    key=select_artifact(a["silver"],"表示する検査実行（ID順・最新順ではない）","overview_run")
+    if key:
+        run=c.silver(key)
+        report=run["report"]
+        queue=c.review_queue(key)
+        metric_row([("検査対象行",report["records"],"当該Silver実行のみ"),
+                    ("指摘のある行",report["issue_records"],"重複のない行数"),
+                    ("指摘行率",percent(report["issue_records"],report["records"]),"誤り確定率ではありません"),
+                    ("未レビュー評価",sum(q["state"]=="未レビュー" for q in queue),"当該実行と厳密に一致する評価")])
+        st.subheader("収集元の行数")
+        data=[{"シート":name,"行数":s["nonempty"]-s["excluded"]} for name,s in report["source_counts"].items()]
+        if data: st.bar_chart(pd.DataFrame(data).set_index("シート"),horizontal=True)
+    st.subheader("成果物の観測状況")
+    table([{"工程":LABELS[layer],"有効な成果物":len(a[layer]),"状態":"成果物あり" if a[layer] else "未観測"} for layer in LAYERS])
+
+def sources(c):
+    st.header("Sources")
+    st.caption("保存済みスナップショットの一覧。RSS・YouTubeの自動収集はまだ接続されていません。")
+    key=select_artifact(c.artifacts["bronze"],"入力スナップショット","source_snapshot")
+    if key:
+        payload=c.artifacts["bronze"][key]
+        st.code(key,language=None)
+        st.text("取得種別: "+str(payload["source"]).split(":")[0])
+        table([{"シート":s["name"],"開始行":s["start_row"],"取得行数":len(s["rows"]),
+                "非空行":sum(any(v is not None and str(v).strip() for v in row) for row in s["rows"])}
+               for s in payload["sheets"]])
+        st.caption("取得行数にはヘッダー・途中の空行を含みます。Sheets APIは末尾の空行を省略できます。")
+
+def pipeline(c):
+    st.header("Pipeline")
+    st.caption("成果物の存在と整合性を表示。ジョブの実行・進捗・所要時間は未記録。")
+    key=select_artifact(c.artifacts["silver"],"Silver実行","pipeline_run")
+    if key:
+        m=c.silver(key)["manifest"]
+        st.code(key,language=None)
+        st.text("Bronze参照: "+m["snapshot_id"])
+        st.text("Bronzeの存在: "+("確認済み" if m["snapshot_id"] in c.artifacts["bronze"] else "未観測"))
+        st.json({k:v for k,v in m.items() if k!="output_sha256"})
+        table([{"ファイル":name,"SHA-256":hash_value} for name,hash_value in m["output_sha256"].items()])
+    st.subheader("Embedding / alignment")
+    table([{"ID":short(k),"入力":short(v["snapshot_id"]),"シート":v["sheet"],"英文":v["english_count"],"日本語":v["japanese_count"],
+            "近傍候補":v["neighbors"]} for k,v in c.artifacts["embedding"].items()])
+    key=select_artifact(c.artifacts["alignment"],"アラインメント成果物","alignment")
+    if key:
+        v=c.artifacts["alignment"][key]
+        metric_row([("対応候補",len(v["matches"]),"未承認"),("行ずれ候補",sum(x["row_offset"]!=0 for x in v["matches"]),"元の行と異なる候補"),
+                    ("未対応英文",len(v["unmatched_english_rows"]),"未対応の行"),("未対応日本語",len(v["unmatched_japanese_rows"]),"未対応の行")])
+        st.caption(f"閾値: {v['threshold']} · 類似度は翻訳正解の確率ではありません。")
+        table(v["matches"][:500])
+        if len(v["matches"])>500: st.caption("先頭500件を表示。全件は元のproposals.jsonを確認してください。")
+
+def quality(c):
+    st.header("Data Quality")
+    key=select_artifact(c.artifacts["silver"],"検査実行","quality_run")
+    if not key: return
+    run=c.silver(key)
+    report=run["report"]
+    metric_row([("対象行",report["records"],"行単位"),("指摘数",len(run["issues"]),"1行に複数の指摘が可能"),
+                ("指摘行率",percent(report["issue_records"],report["records"]),"正誤を確定した割合ではありません")])
+    st.text("辞書検査: "+report["spelling_check"])
+    st.text("言語品質検証: "+report["linguistic_validation"])
+    st.subheader("シートごとの完全性")
+    table([{"シート":name,**stats} for name,stats in report["source_counts"].items()])
+    st.caption("paired = 同一行に英文・日本語の値があること。翻訳の正しさを意味しません。語彙・議論テーマでは訳の欠損は必ずしも異常ではありません。")
+    st.subheader("指摘の内訳")
+    if report["issues"]:
+        st.bar_chart(pd.DataFrame([{"種類":k,"件数":v} for k,v in report["issues"].items()]).set_index("種類"),horizontal=True)
+    code=st.selectbox("指摘種別",["すべて"]+sorted(report["issues"]),key="issue_filter")
+    record_map={r["record_id"]:r for r in run["records"]}
+    selected=[i for i in run["issues"] if code=="すべて" or i["code"]==code]
+    st.caption(f"{len(selected)}件の指摘。行を特定するためのIDと出典位置を表示。")
+    table([{"ID":short(i["record_id"]),"シート":record_map[i["record_id"]]["source_ref"]["sheet"],
+            "行":record_map[i["record_id"]]["source_ref"]["row"],"種類":i["code"],"重大度":i["severity"]} for i in selected[:500]])
+    if len(selected)>500: st.caption("先頭500件を表示。種別フィルターまたは元のissues.jsonlで確認してください。")
+
+def review(c):
+    st.header("Review Workspace")
+    st.caption("閲覧専用。元のSilverレコードとLLM候補を比較します。承認・編集・公開はCLIで実施してください。")
+    run=select_artifact(c.artifacts["silver"],"評価対象のSilver実行","review_run")
+    if not run: return
+    queue=c.review_queue(run)
+    counts=Counter(q["state"] for q in queue)
+    metric_row([(s,counts[s],"当該実行の評価ファイル単位") for s in ("未レビュー","承認済み","却下","判断競合")])
+    state=st.selectbox("レビュー状態",["すべて","未レビュー","承認済み","却下","判断競合"],key="review_filter")
+    queue=[q for q in queue if state=="すべて" or q["state"]==state]
+    if not queue:
+        st.info("一致する評価ファイルがありません。LLM評価前、または別の入力を評価した可能性があります。")
+        return
+    lookup={q["id"]:q for q in queue}
+    key=st.selectbox("評価ファイル",list(lookup),format_func=lambda k:short(k)+" · "+lookup[k]["state"],key="review_item")
+    q=lookup[key]
+    r,e=q["record"],q["evaluation"]
+    st.text(f"{r['source_ref']['sheet']} / 行 {r['source_ref']['row']}")
+    left,right=st.columns(2)
+    with left:
+        st.subheader("元データ")
+        st.text(r["en"])
+        st.text(r["ja"] or "日本語訳なし")
+    with right:
+        st.subheader("LLM提案")
+        cand=e["result"]["candidate"]
+        st.text(cand["phrase"])
+        st.text(cand["meaning"])
+        st.text(cand["usage"])
+        st.text(cand["category"]+" / "+cand["register"])
+    st.subheader("言語品質のモデル判定")
+    table([{"項目":k,"判定":v} for k,v in e["result"]["checks"].items()])
+    for note in e["result"]["issues"]: st.text(note)
+    st.subheader("新規対話例")
+    table(cand["examples"])
+    st.caption("モデル判定と新規提案の言語品質は未保証。")
+    if q["reviews"]:
+        st.subheader("保存済みレビュー")
+        for decision in q["reviews"]:
+            st.text(decision["decision"]+" / "+decision["rights"])
+            st.text(decision["reason"])
+            if decision["decision"]=="approve":
+                st.text("承認された候補")
+                st.json(decision["candidate"])
+    st.caption("評価ファイルID: "+key)
+
+def experiments(c):
+    st.header("Experiment Lab")
+    st.caption("保存されたベンチマークのみ。実データか合成データかは入力・ラベルの出典を確認してください。異なるsplitやラベルを無条件に比較しません。")
+    key=select_artifact(c.artifacts["benchmarks"],"ベンチマーク成果物","benchmark")
+    if not key: return
+    b=c.artifacts["benchmarks"][key]
+    st.text("split: "+b["split"])
+    st.text("labels SHA-256: "+b["labels_sha256"])
+    if "results" in b:
+        st.caption(f"評価英文 {b['english_count']} 行 / 日本語 {b['japanese_count']} 行 / 正解対応 {b['reference_pairs']} 件")
+        data=[{**r,"条件":r["method"]+(f" · {r['threshold']}" if "threshold" in r else "")} for r in b["results"]]
+        table(data)
+        if data:
+            df=pd.DataFrame(data).set_index("条件")
+            st.bar_chart(df[["precision","recall","f1"]])
+    else:
+        st.caption(f"評価ファイル数: {b['evaluations']}")
+        table([{"項目":k,**v} for k,v in b["checks"].items()])
+    st.caption("null / 空欄は分母ゼロなどによる未定義。0とは異なります。")
+
+def releases(c):
+    st.header("Releases")
+    st.caption("ローカルで生成したGold公開候補。GitHubへの公開状態ではありません。")
+    key=select_artifact(c.artifacts["gold"],"Gold候補","gold")
+    if not key: return
+    artifact=c.artifacts["gold"][key]
+    m,col=artifact["manifest"],artifact["collection"]
+    metric_row([("候補内の表現",len(col["records"]),"ベースを含む総数"),("追加表現",m["added"],"今回の追加分")])
+    st.text("公開候補 SHA-256: "+m["public_sha256"])
+    st.text("ベース SHA-256: "+m["base_sha256"])
+    ids={a["expression_id"] for a in m["audit"]}
+    table([{"ID":r["id"],"表現":r["phrase"],"カテゴリー":r["category"]} for r in col["records"] if r["id"] in ids])
+    st.warning("公開前に差分・権利・レビュー結果を別途確認してください。この画面から公開は行いません。")
+
+def main():
+    st.set_page_config(page_title="Expression Lab",layout="wide")
+    st.sidebar.title("Expression Lab")
+    st.sidebar.caption("LOCAL / READ ONLY")
+    page=st.sidebar.radio("管理画面",PAGES)
+    st.sidebar.button("成果物を再読み込み")
+    root=os.environ.get("EXPRESSION_LAB_WORKSPACE")
+    if not root:
+        st.title("Expression Lab")
+        st.info("専用の非公開作業ディレクトリを設定して起動してください。docs/dashboard.mdを参照。")
+        return
+    try:
+        catalog=scan(root)
+    except (OSError,ValueError):
+        st.error("作業ディレクトリを読み込めません。リポジトリ外の既存の専用ディレクトリを指定してください。")
+        return
+    if catalog.errors:
+        st.warning(f"{len(catalog.errors)} 件の不完全・不整合な成果物を除外しました。")
+        with st.expander("除外の概要"):
+            table(catalog.errors)
+    if not any(catalog.artifacts.values()):
+        st.info("検証済み成果物はまだありません。パイプラインを実行すると表示されます。")
+    dict(zip(PAGES,(overview,sources,pipeline,quality,review,experiments,releases)))[page](catalog)
+
+main()
