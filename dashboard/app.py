@@ -168,9 +168,62 @@ def quality(c):
             "行":record_map[i["record_id"]]["source_ref"]["row"],"種類":i["code"],"重大度":i["severity"]} for i in selected[:500]])
     if len(selected)>500: st.caption("先頭500件を表示。種別フィルターまたは元のissues.jsonlで確認してください。")
 
+def review_editor(c,run,key,q):
+    from dashboard.review_service import submit,ReviewConflict
+    from pipeline.__main__ import canonical,digest
+    from pipeline.evaluate import CATEGORIES
+    ev=q["evaluation"]
+    expected=digest(canonical(ev))
+    prefix="review:"+run+":"+expected+":"
+    original=ev["result"]["candidate"]
+    st.subheader("人間による最終確認")
+    st.caption("原本・AI評価は変更しません。編集した候補だけを承認対象として保存します。")
+    decision=st.radio("判断",["保留","承認","却下"],key=prefix+"decision",horizontal=True)
+    if decision=="保留":
+        st.info("保留中は決定を保存しません。未レビューのまま残ります。")
+        return
+    with st.form(prefix+"form"):
+        candidate=None
+        rights="not_approved"
+        if decision=="承認":
+            phrase=st.text_input("英語表現",value=original["phrase"],key=prefix+"phrase")
+            meaning=st.text_area("日本語の意味",value=original["meaning"],key=prefix+"meaning")
+            usage=st.text_area("使い方・ニュアンス",value=original["usage"],key=prefix+"usage")
+            categories=sorted(CATEGORIES)
+            category=st.selectbox("カテゴリー",categories,index=categories.index(original["category"]),key=prefix+"category")
+            registers=["casual","neutral","polite"]
+            register=st.selectbox("Register",registers,index=registers.index(original["register"]),key=prefix+"register")
+            examples=[]
+            for i,e in enumerate(original["examples"]):
+                st.markdown(f"**対話例 {i+1}**")
+                question=st.text_area("相手の発言",value=e["question"],key=prefix+f"question{i}")
+                answer=st.text_area("応答（英文）",value=e["en"],key=prefix+f"answer{i}")
+                ja=st.text_area("応答（日本語訳）",value=e["ja"],key=prefix+f"ja{i}")
+                examples.append({"question":question,"en":answer,"ja":ja})
+            candidate={"phrase":phrase,"meaning":meaning,"usage":usage,"category":category,"register":register,"examples":examples}
+            rights=st.selectbox("公開権利",["not_approved","original","permission_confirmed","public_domain"],
+                format_func=lambda x:{"not_approved":"未確認（承認不可）","original":"独自作成・権利確認済み","permission_confirmed":"利用許諾確認済み","public_domain":"パブリックドメイン確認済み"}[x],
+                key=prefix+"rights")
+            st.caption("出典、第三者の文章の転載、個人情報の有無も確認してください。")
+        reviewer=st.text_input("レビュー担当者ID",key=prefix+"reviewer",max_chars=120)
+        reason=st.text_area("判断理由・修正内容・権利確認の根拠",key=prefix+"reason",max_chars=4000)
+        confirmed=st.checkbox("この判断と対象データを確認しました。",key=prefix+"confirm:"+decision)
+        submitted=st.form_submit_button("承認を保存" if decision=="承認" else "却下を保存")
+        if submitted:
+            try:
+                rid=submit(c.root,run,key,expected,"approve" if decision=="承認" else "reject",reviewer,reason,rights,candidate,confirmed)
+            except ReviewConflict:
+                st.error("既存判断との競合、入力変更、または不整合があります。再読み込みして確認してください。")
+            except (ValueError,OSError,TypeError,KeyError):
+                st.error("保存できません。必須項目、権利確認、確認チェック、対話例の内容を確認してください。")
+            else:
+                st.session_state["review_notice"]="レビューを保存しました: "+short(rid)
+                st.rerun()
+
 def review(c):
     st.header("Review Workspace")
-    st.caption("閲覧専用。元のSilverレコードとLLM候補を比較します。承認・編集・公開はCLIで実施してください。")
+    st.caption("元のSilverレコードとLLM候補を比較し、編集・承認・却下できます。公開は別工程です。")
+    if notice:=st.session_state.pop("review_notice",None): st.success(notice)
     run=select_artifact(c.artifacts["silver"],"評価対象のSilver実行","review_run")
     if not run: return
     queue=c.review_queue(run)
@@ -204,11 +257,15 @@ def review(c):
     st.subheader("新規対話例")
     table(cand["examples"])
     st.caption("モデル判定と新規提案の言語品質は未保証。")
+    if not q["reviews"]:
+        review_editor(c,run,key,q)
     if q["reviews"]:
         st.subheader("保存済みレビュー")
+        st.caption("判断は不変です。競合がある場合は公開せず調査してください。")
         for decision in q["reviews"]:
             st.text(decision["decision"]+" / "+decision["rights"])
             st.text(decision["reason"])
+            st.text("担当者: "+decision["reviewer"]+" / UTC: "+decision.get("reviewed_at","未記録（旧形式）"))
             if decision["decision"]=="approve":
                 st.text("承認された候補")
                 st.json(decision["candidate"])
