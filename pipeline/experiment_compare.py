@@ -35,10 +35,10 @@ def compare(root,batch_id,labels,groups):
             m=e["metadata"]; rid=e["record_id"]
             if m.get("batch_id")!=batch_id or records.get(rid)!=m.get("source_sha256") or rid in sources:
                 raise ValueError("Evaluation group does not match unique batch records")
-            identities.add((m.get("provider"),m.get("model_label"),m.get("response_sha256"),m.get("spec_sha256")))
+            identities.add((m.get("provider"),m.get("model_label"),m.get("response_sha256"),m.get("spec_sha256"),m.get("mode"),m.get("response_id")))
             sources[rid]=e
         if set(sources)!=set(records) or len(identities)!=1: raise ValueError("Mixed or incomplete evaluation group")
-        provider,model,response_hash,spec_hash=identities.pop()
+        provider,model,response_hash,spec_hash,mode,response_id=identities.pop()
         adapted={"fully_labeled":True,"split":labels["split"],"records":[
             {"evaluation_sha256":digest(canonical(sources[rid])),"checks":truth[rid]} for rid in sorted(truth)]}
         report=quality_report(chosen,adapted)
@@ -49,7 +49,7 @@ def compare(root,batch_id,labels,groups):
                 if expected!="unknown" and expected!=pred:
                     errors.append({"record_id":rid,"check":check,"expected":expected,"predicted":pred})
         results.append({"name":name,"provider":provider,"model":model,"identity_verified":False,
-                        "response_sha256":response_hash,"spec_sha256":spec_hash,
+                        "response_sha256":response_hash,"spec_sha256":spec_hash,"mode":mode,"response_id":response_id,
                         "evaluation_ids":sorted(ids),"checks":report["checks"],"errors":errors})
     return {"batch_id":batch_id,"labels_sha256":digest(canonical(labels)),"split":labels["split"],
             "record_count":len(records),"groups":results}
@@ -74,7 +74,7 @@ def group_imports(c,batch_id):
     groups={}
     for key,e in c.artifacts["evaluations"].items():
         m=e["metadata"]
-        if m.get("batch_id")==batch_id and m.get("mode")=="manual_import":
-            label=(m["provider"],m["model_label"],m["response_sha256"])
+        if m.get("batch_id")==batch_id and m.get("mode") in ("manual_import","siwc_direct"):
+            label=(m["provider"]+(" (direct)" if m["mode"]=="siwc_direct" else ""),m["model_label"],digest(canonical([m["response_sha256"],m.get("response_id")])))
             groups.setdefault(label,[]).append(key)
     return groups
