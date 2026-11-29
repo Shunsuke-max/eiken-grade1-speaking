@@ -48,7 +48,7 @@
  function generate(parts,progress){
   return new Promise((resolve,reject)=>{
    try{
-    if(!worker)worker=new Worker(new URL("assets/kokoro-worker.mjs?v=1",document.baseURI),{type:"module"});
+    if(!worker)worker=new Worker(new URL("assets/kokoro-worker.mjs?v=2",document.baseURI),{type:"module"});
     const id=epoch;
     const fail=()=>{if(pending?.id!==id)return;clearTimeout(pending.timer);pending=null;worker?.terminate();worker=null;reject(Error("worker"));};
     const timer=setTimeout(fail,300000);
@@ -87,7 +87,7 @@
    if(!r){
     const result=await generate(parts,callbacks.progress);if(id!==epoch)return;
     r={key,blob:result.blob,duration:result.duration,saved:Date.now()};
-    source="新規生成 "+(result.elapsed/1000).toFixed(2)+"秒 / 音声 "+result.duration.toFixed(2)+"秒";
+    source="新規生成 "+(result.elapsed/1000).toFixed(2)+"秒 / 音声 "+result.duration.toFixed(2)+"秒 / RTF "+(result.elapsed/1000/result.duration).toFixed(3)+(result.cold&&Number.isFinite(result.loadMs)?" / 初期ロード "+(result.loadMs/1000).toFixed(2)+"秒":"");
     void save(r,version);
    }
    if(version===cacheEpoch)remember({...r,key:identity});
