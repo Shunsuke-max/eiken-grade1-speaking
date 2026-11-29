@@ -1,40 +1,47 @@
-# EIKEN Grade 1 Speaking — 300 Phrases / 900 Examples
+# English Expressions
 
-英検1級のスピーキング対策用に作成した、**300表現 × 各3例 = 900例文**の非公式学習サイトです。
+日常会話・共同作業・研究の説明・議論に使える英語表現を蓄積する学習サイトです。
 
-## Features
+## Collections
 
-- 300の再利用しやすい英語表現
-- 各表現につき3つの例文、合計900例文
-- 全例文に日本語訳
-- 表現番号・英語・日本語による検索
-- 30カテゴリーで絞り込み
-- 優先30表現のみを表示
-- 日本語訳の表示 / 非表示
-- ランダム出題
-- スマートフォン対応
-- 印刷用レイアウト
-- 外部ライブラリ・CDN不要
+- 実践会話: 48表現、48の対話例、8カテゴリー。相づち、質問、聞き返し、提案、研究説明など。
+- 英検1級・議論: 既存の300表現、900例文、30カテゴリー。元の番号・日本語訳・優先表現・補足を維持。
 
-## Local preview
+## Architecture
 
-`index.html` をブラウザで直接開くだけでも利用できます。
-
-ローカルHTTPサーバーで確認したい場合は、リポジトリのディレクトリで次を実行できます。
-
-```bash
-python3 -m http.server 8000
+```
+data/
+  conversation.json  # 実践会話の正本
+  eiken.json         # 英検・議論の正本
+assets/
+  app.js             # 表示・検索・応答練習
+  styles.css         # UI
+index.html           # ページの骨格
+scripts/
+  validate-data.mjs  # 構造と件数の検証
 ```
 
-その後、ブラウザで `http://localhost:8000` を開きます。
+データとUIは同一リポジトリ内で独立して管理する。JSONはAPIやビルドなしで取得でき、別のWebアプリ等にも再利用できる。データ追加は原則としてdataのみ変更する。個人の自己評価はブラウザのlocalStorageに保存され、GitHubには送信しない。
 
+### Data contract v1
+
+各コレクションは schemaVersion、collection、categories、records を持つ。
+categories は id と label。records は id、category、phrase、meaning、examples を必須とする。
+examples の en と ja は必須、question（相手の発言）、highlights（強調箇所）は任意。
+usage（使い方）、register（casual / neutral / polite）、priority（優先表現）、practice（cue / partner / answer）を任意で保持する。
+IDは削除後も再利用しない。練習記録のキーは collection:id。英文は実際の場面に合わせた自然な応答を優先し、訳語の機械的な対応にこだわらない。
+
+## Run
+
+```sh
+python3 -m http.server 8000
+# http://localhost:8000
+node scripts/validate-data.mjs
+node --check assets/app.js
+```
+
+JSONをfetchするため、index.htmlの直接ダブルクリックでは動作しない場合がある。GitHub Pagesでは通常どおり利用可能。
 
 ## Content note
 
-収録英文は学習用の作例です。公式の模範解答や、実在の事例・統計の引用ではありません。個人の経歴や経験を述べる例文は、実際のスピーキングでは自分自身の内容に置き換えてください。
-
-このリポジトリは英検の**非公式学習教材**であり、実施団体との提携・承認関係はありません。
-
-## Excel Workbook
-
-`eiken_grade1_300phrases_900examples.xlsx` には、同じ900例文を練習状況つきで管理できるExcel版を収録しています。Webサイト（`index.html`）単体の動作には不要です。
+学習用の作例であり、英検の公式教材・模範解答ではない。既存Excel版は英検1級コレクションの旧来の独立教材として保持し、新規会話データは未反映。会話の応答例は唯一の正解ではない。
