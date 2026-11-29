@@ -4,16 +4,17 @@
  const supported=!!synth&&typeof window.SpeechSynthesisUtterance==="function";
  const $=id=>document.getElementById(id);
  const voice=$("speech-voice"), rate=$("speech-rate"), status=$("speech-status"), stopButton=$("speech-stop");
- let active=null, utterance=null, generation=0, voices=[], timer=null;
+ let active=null, utterance=null, generation=0, voices=[], timer=null, feedback=null;
+ function localStatus(button,message){const box=button?.closest(".example");if(!box)return null;let p=box.querySelector(".example-feedback");if(!p){p=document.createElement("p");p.className="example-feedback";p.setAttribute("role","status");box.append(p);}p.textContent=message;return p;}
  let saved={};try{saved=JSON.parse(localStorage.getItem("expression-audio-v1")||"{}")||{};}catch{}
  let preferredVoice=typeof saved.voice==="string"?saved.voice:"auto";
  const preferences=()=>{try{localStorage.setItem("expression-audio-v1",JSON.stringify({voice:preferredVoice,rate:rate.value}));}catch{}};
- const sayStatus=text=>{status.textContent=text;};
+ const sayStatus=text=>{status.textContent=text;if(feedback)feedback.textContent=text;};
  function finish(message=""){
   clearTimeout(timer);timer=null;
   if(active){active.removeAttribute("data-playing");active.setAttribute("aria-pressed","false");}
   active=null;utterance=null;stopButton.disabled=true;
-  sayStatus(message);
+  sayStatus(message);feedback=null;
  }
  function stop(message=""){
   generation++;
@@ -43,6 +44,8 @@
   if(!supported)return;
   if(active===button){stop("停止しました。");return;}
   stop();
+  for(const p of document.querySelectorAll(".example-feedback"))p.textContent="";
+  feedback=localStatus(button,"");
   const text=button.dataset.speech?.trim();if(!text)return;
   refreshVoices();
   const chosen=chooseVoice();
@@ -65,7 +68,7 @@
  function sync(root=document){
   for(const button of root.querySelectorAll("button[data-speech]")){
    button.disabled=!supported;
-   if(!supported)button.title="このブラウザは音声合成に対応していません";
+   if(!supported){button.title="このブラウザは音声合成に対応していません";localStatus(button,"このブラウザは音声再生に対応していません。");}
   }
  }
  if(["0.75","0.85","1","1.15"].includes(saved.rate))rate.value=saved.rate;
