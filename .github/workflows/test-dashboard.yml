@@ -20,3 +20,5 @@ jobs:
       - run: python -m dashboard.worker --help
       - run: python -m pipeline.provider_import --help
       - run: python -m pipeline.siwc_auth --help
+      - run: python -m pipeline.mining --help
+      - run: python -m pipeline.collect_cycle --help
