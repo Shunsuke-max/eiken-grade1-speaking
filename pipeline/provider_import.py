@@ -92,8 +92,10 @@ def load_batch(root,batch_id):
     if current!=batch: raise ValueError("Stale batch or changed evaluation specification")
     return batch
 
-def import_results(root,batch_id,response,provider,model,confirmed=False):
+def import_results(root,batch_id,response,provider,model,confirmed=False,*,direct_metadata=None):
     if confirmed is not True: raise ValueError("Confirm provider and result provenance")
+    if direct_metadata is not None and (provider!="chatgpt" or set(direct_metadata)!={"requested_model","response_id","usage","request_sha256","elapsed_ms"}):
+        raise ValueError("Invalid direct response metadata")
     if provider not in PROVIDERS or not nonempty(model) or len(model)>120:
         raise ValueError("Provider and model label required")
     root=workspace(root)
@@ -121,6 +123,8 @@ def import_results(root,batch_id,response,provider,model,confirmed=False):
         metadata={"provider":provider,"model_label":model.strip(),"identity_verified":False,
                   "mode":"manual_import","batch_id":batch_id,"source_sha256":source["source_sha256"],
                   "response_sha256":response_hash,"spec_sha256":digest(canonical({"instructions":batch["instructions"],"schema":batch["result_schema"],"categories":batch["categories"]}))}
+        if direct_metadata is not None:
+            metadata.update(mode="siwc_direct",**direct_metadata)
         output={"record_id":rid,"metadata":metadata,"result":result,"result_sha256":digest(canonical(result)),
                 "raw_model_output":canonical(result).decode(),"status":"review_required"}
         prepared.append((digest(canonical(metadata)),canonical(output)))
