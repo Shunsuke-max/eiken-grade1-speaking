@@ -1,6 +1,6 @@
-# Expression Lab — ローカル管理ダッシュボード v0.4
+# Expression Lab — ローカル管理ダッシュボード v0.5
 
-既存のPhase 1〜6が生成した成果物を読み込む、学習者向けWebアプリとは独立した管理画面。成果物閲覧に加え、SQLiteによるジョブ登録・状態管理・専用ワーカーでの実行に対応。レビュー編集・承認・却下、外部AI評価のJSON取り込み、共通人手ラベルでの比較にも対応。定期収集と公開は次段階とする。JSONを正本とし、同じデータを重複保存しない。
+既存のPhase 1〜6が生成した成果物を読み込む、学習者向けWebアプリとは独立した管理画面。成果物閲覧に加え、SQLiteによるジョブ登録・状態管理・専用ワーカーでの実行に対応。レビュー編集・承認・却下、外部AI評価のJSON取り込み、共通人手ラベルでの比較、公式ChatGPTプラン推論の試験実装にも対応。定期収集と公開は次段階とする。JSONを正本とし、同じデータを重複保存しない。
 
 ## セットアップ（Mac / Python 3.12推奨）
 
@@ -71,7 +71,7 @@ CIでは合成データのみ使用。実データ・認証情報・モデルは
 ## 次のステップ
 
 1. 実データの読み込みとブラウザ上での操作確認。
-2. 公式Sign in with ChatGPTの認証・推論接続試験、比較条件の拡張、評価用データの作成。
+2. 公式Sign in with ChatGPTの実アカウント接続試験、比較条件の拡張、評価用データの作成。
 3. 許可済みソースの収集とChatGPT/Codex運用支援を追加する。
 
 
@@ -179,7 +179,7 @@ python -m pipeline.provider_import --workspace ../english-data-private import \
 
 ### Codexと公式OAuth
 
-Codexへも同じ依頼JSONを手動で渡せる。必要な場合にのみ、非機密の評価依頼だけを置いた専用作業領域でCodexを利用する。元リポジトリや秘密情報へのアクセスを与える必要はない。自動のCodex CLI実行、Sign in with ChatGPTのOAuth、OpenAI APIはまだ接続していない。ChatGPTアカウントの認証情報・トークンを転用したり、非公式エンドポイントを利用したりしない。将来は公式仕様 https://developers.openai.com/siwc/quickstart と https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference を参照し、利用権限と対象プランを検証する。有料APIへの自動切替はしない。
+Codexへも同じ依頼JSONを手動で渡せる。必要な場合にのみ、非機密の評価依頼だけを置いた専用作業領域でCodexを利用する。元リポジトリや秘密情報へのアクセスを与える必要はない。自動のCodex CLI実行、APIキー課金経路はまだ接続していない。公式Sign in with ChatGPTのOSS向け認証・推論の試験実装は次節を参照。ChatGPTアカウントの認証情報・トークンを転用したり、非公式エンドポイントを利用したりしない。公式仕様 https://developers.openai.com/siwc/quickstart と https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference を参照し、利用権限と対象プランを検証する。有料APIへの自動切替はしない。
 
 従来のOllamaは任意で利用可能。共通のevaluation.json契約に基づき、既存のレビューと公開候補生成を再利用する。外部評価を選んでもローカルの正規化・アラインメント処理は停止しない。自動の利用上限・認証状態管理は未実装。
 
@@ -187,6 +187,53 @@ Codexへも同じ依頼JSONを手動で渡せる。必要な場合にのみ、�
 
 同じ依頼JSONを複数の評価元に渡し、それぞれを取り込む。評価ファイルからバッチ・評価元・モデルラベル・応答ハッシュでグループを構成。テンプレートをダウンロードし、**元の英文・訳・文脈**に対する各検査項目の正解を人間が記入する。生成された候補自体の評価と混同しない。fully_labeledをtrueにするのは全行を確認した場合のみ。splitはvalidationまたはtest。未知のラベルはunknownとする。
 
-比較には全く同じレコード・入力ハッシュ・バッチ・人手ラベルを必要とする。各条件についてprecision、recall、F1、coverage、accuracy_when_decided、誤検出・見逃し・判断保留を出力する。評価元・モデル名は利用者申告で、認証済みモデルIDではない。推論時間・トークン・費用は計測していないため表示しない。比較結果は `experiments/<hash>/comparison.json` に保存する。従来のアラインメントの評価と別に扱い、実測結果がない場合は空状態を表示する。
+比較には全く同じレコード・入力ハッシュ・バッチ・人手ラベルを必要とする。各条件についてprecision、recall、F1、coverage、accuracy_when_decided、誤検出・見逃し・判断保留を出力する。評価元・モデル名は利用者申告で、認証済みモデルIDではない。手動取り込みでは推論時間・トークン・費用は計測しない。直接推論では応答に含まれるトークン数と推論の経過時間をメタデータに保存するが、実費の計測は行わない。比較結果は `experiments/<hash>/comparison.json` に保存する。従来のアラインメントの評価と別に扱い、実測結果がない場合は空状態を表示する。
 
 次の課題は、実データの独立人手ラベル、候補自体の品質評価、閾値探索、実際の公式認証接続試験である。
+
+
+## 公式Sign in with ChatGPT（v0.5・実接続未検証）
+
+対象となるOSSアプリ・ChatGPT Plus/Proアカウントで、ユーザーがChatGPTプラン利用に同意した場合の試験実装。利用資格や利用上限、モデルの可用性はOpenAI側の判定に従う。ChatGPTの通常契約は一般のAPIキー課金と別。利用枠を消費するため、無制限・常に無料とはいえない。今回は実アカウントでOAuthや推論を実行していない。
+
+### 1. セットアップと認証
+
+```bash
+python -m pip install -r requirements-dashboard.txt
+python -m pipeline.siwc_auth login
+```
+
+システムブラウザで公式の認証・プラン利用許可を行う。初回登録では `dynamic_agent_client` とアプリ名 Expression Lab を使用し、返された登録済みclient IDを保存する。127.0.0.1の一時ポート上のコールバック、state・nonce・PKCE S256、固定issuer/JWKS・PyJWTによるRS256署名検証、audience・期限・subject・nonceを検証する。認証と推論利用許可は別。利用許可がないとモデル取得・推論は拒否する。
+
+認証情報は `~/.config/expression-lab-siwc/` に所有者のみの権限で保存。専用作業領域・GitHub・ログ・Streamlitのセッション状態にはトークンを置かない。ホストIDはUUIDで保持する。アカウント登録ごとのトークンを分離、ファイルロックで更新・refresh・推論・ログアウトを直列化する。期限前にrefreshし、最新のトークンを保存する。
+
+```bash
+python -m pipeline.siwc_auth accounts
+python -m pipeline.siwc_auth login --new
+python -m pipeline.siwc_auth use ISSUED_CLIENT_ID
+python -m pipeline.siwc_auth logout
+```
+
+ログアウトは公式discoveryのrevocation endpointでrefresh tokenの失効を試み、ローカルトークンを消去する。リモート失効が確認できない場合はChatGPT設定から接続を解除する。アカウント切替・ログアウトはCLIで行い、ダッシュボードを再読み込みする。共有端末・公開サーバー・VMへの転送は対象外。端末自体を信頼する前提で、Keychain等のOS秘密管理への統合は未実装。
+
+### 2. ダッシュボードから評価
+
+```bash
+python -m dashboard --workspace ../expression-lab-review-demo
+```
+
+Experiment Labで対象のSilver実行を選択し、最大件数を1〜5に変更。「公式ChatGPT直接評価を利用する」を選択し、アカウントを確認。「利用可能なモデルを取得」を押す。公式 `GET https://api.openai.com/v1/models` でvisibility=listのモデルのみ取得する。
+
+対象データの外部送信可否とプラン利用枠消費を明示的に確認して「ChatGPTで評価を実行」を押す。選んだバッチだけを公式 `POST https://api.openai.com/v1/responses` にOAuth bearer tokenで送る。store=false、stream=trueを指定し、response.completedを受信した場合のみ結果を処理する。store=falseはAPI側の応答保存設定であり、あらゆるデータ保持がゼロになるという保証ではない。応答のJSONスキーマ・バッチID・入力ハッシュを既存取り込み機構で検証する。APIエラー・途中切断・不正応答は保存しない。自動再試行・別の課金経路へのfallbackはない。
+
+1回のバッチは5件まで。処理は画面操作による同期実行で、SQLiteワーカーへの接続・長時間ジョブの進捗・自動スケジュールは未実装。初回は合成デモで確認すること。APIの構造化出力オプションを全モデルに仮定せず、最小限のリクエストとローカルJSON検証を利用する。
+
+評価成果物はmode=siwc_direct、要求モデル、API応答が示すモデル、応答ID、リクエストハッシュ、応答のトークン数（存在する項目のみ）、経過時間を保存する。ユーザーのアカウント情報は含めない。手動取り込みの申告情報とは分離し、Experiment Labの同一入力比較とReview Workspaceで利用できる。人間の承認と公開は引き続き別工程。
+
+### 3. 公式仕様・検証の範囲
+
+- https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+- https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference
+- https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions
+
+CIは合成RSA鍵でIDトークンの署名・claimsを検証し、模擬OAuth応答、期限更新、権限不足、SSE完了/失敗/拒否、入力同意、結果取り込みをテストする。実際のOpenAIへの送信・認証・モデル利用は行わない。実接続前に別途動作確認し、エラー時は公式手動取り込み経路を継続利用できる。
