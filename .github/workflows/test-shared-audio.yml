@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/shared-audio-plan.mjs'
       - 'scripts/generate-shared-audio.mjs'
+      - 'scripts/shared-audio-checkpoints*'
+      - 'scripts/audio-checkpoint-cli.mjs'
+      - '.github/workflows/generate-shared-audio.yml'
       - 'assets/kokoro-worker.mjs'
       - 'data/**'
       - '.github/workflows/test-shared-audio.yml'
@@ -18,14 +21,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --test scripts/shared-audio-checkpoints.test.mjs
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffmpeg -version
-      - name: Generate three missing public clips
+      - name: Generate, persist, restore and resume real audio using an isolated Git remote
         run: |
+          set -euo pipefail
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/shared-audio-server.log 2>&1 &
-          node scripts/generate-shared-audio.mjs 3
+          bare="$RUNNER_TEMP/audio-pilot.git"
+          git init --bare "$bare"
+          export AUDIO_SHARD=0
+          export AUDIO_CHECKPOINT_WORKTREE="$RUNNER_TEMP/audio-pilot-worktree"
+          plan=$(node scripts/audio-checkpoint-cli.mjs id)
+          export AUDIO_CHECKPOINT_REF="refs/heads/audio-checkpoint/$plan/0"
+          git clone --no-hardlinks . "$AUDIO_CHECKPOINT_WORKTREE"
+          git -C "$AUDIO_CHECKPOINT_WORKTREE" remote set-url origin "$bare"
+          git -C "$AUDIO_CHECKPOINT_WORKTREE" config user.name 'Pilot'
+          git -C "$AUDIO_CHECKPOINT_WORKTREE" config user.email 'pilot@example.invalid'
+          node scripts/generate-shared-audio.mjs 2
+          git --git-dir="$bare" show "$AUDIO_CHECKPOINT_REF:shared-audio/manifest.json" > "$RUNNER_TEMP/first.json"
+          rm -rf "$AUDIO_CHECKPOINT_WORKTREE"
+          git clone --branch "audio-checkpoint/$plan/0" "$bare" "$AUDIO_CHECKPOINT_WORKTREE"
+          git -C "$AUDIO_CHECKPOINT_WORKTREE" config user.name 'Pilot'
+          git -C "$AUDIO_CHECKPOINT_WORKTREE" config user.email 'pilot@example.invalid'
+          node scripts/generate-shared-audio.mjs 1
+          git --git-dir="$bare" show "$AUDIO_CHECKPOINT_REF:shared-audio/manifest.json" > "$RUNNER_TEMP/second.json"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const [a,b]=process.argv.slice(1).map(p=>JSON.parse(fs.readFileSync(p)));assert.equal(Object.keys(a.entries).length,2);assert.equal(Object.keys(b.entries).length,3);for(const [k,v] of Object.entries(a.entries))assert.deepEqual(b.entries[k],v);console.log("CHECKPOINT_RESUME_VERIFIED: preserved 2, generated 1");' "$RUNNER_TEMP/first.json" "$RUNNER_TEMP/second.json"
+          cp -a "$AUDIO_CHECKPOINT_WORKTREE/shared-audio/." shared-audio/
       - uses: actions/upload-artifact@v4
         with:
           name: shared-audio-pilot
