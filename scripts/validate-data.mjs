@@ -14,6 +14,6 @@ for(const name of ['eiken','conversation']){
   if(name==='conversation'){assert(['casual','neutral','polite'].includes(r.register));assert(isText(r.usage));assert(r.practice&&['cue','partner','answer'].every(k=>isText(r.practice[k])));assert(r.examples.some(e=>e.question===r.practice.partner&&e.en===r.practice.answer));}
  }
  if(name==='eiken'){assert.equal(ids.size,300);assert.equal(examples,900);assert.equal(cats.size,30);assert.equal(data.records.filter(r=>r.priority).length,30);assert(data.records.every(r=>r.examples.length===3));}
- else {assert(ids.size>=48);assert(cats.size>=8);}
+ else {assert(ids.size>=108);assert(cats.size>=10);assert(examples>=168);const phrases=new Set();for(const r of data.records){const key=r.phrase.normalize('NFKC').trim().toLowerCase();assert(!phrases.has(key),'Duplicate phrase: '+r.phrase);phrases.add(key);assert(r.examples.every(e=>isText(e.question)));}const groups=data.comparisonGroups;assert(Array.isArray(groups)&&groups.length>=8);const groupIds=new Set();for(const g of groups){assert(isText(g.id)&&!groupIds.has(g.id));groupIds.add(g.id);assert(isText(g.label)&&isText(g.intent)&&g.members.length>=2);const memberIds=new Set();for(const m of g.members){assert(ids.has(m.expressionId)&&!memberIds.has(m.expressionId));memberIds.add(m.expressionId);assert(isText(m.distinction));}}}
  console.log(name+': '+ids.size+' expressions, '+examples+' examples, '+cats.size+' categories');
 }
