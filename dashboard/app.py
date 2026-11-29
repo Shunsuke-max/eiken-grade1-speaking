@@ -271,8 +271,104 @@ def review(c):
                 st.json(decision["candidate"])
     st.caption("評価ファイルID: "+key)
 
+def external_evaluation(c):
+    from pipeline.provider_import import export_batch,import_results,json_obj,PROVIDERS,make_batch
+    from pipeline.__main__ import canonical
+    st.subheader("外部AI評価 / ローカルLLM不要")
+    st.caption("ChatGPT・Codex等に手動で依頼し、返されたJSONを取り込みます。ここから外部へ送信する通信は行いません。")
+    run=select_artifact(c.artifacts["silver"],"評価対象Silver実行","external_run")
+    if not run: return
+    a,b=st.columns(2)
+    offset=a.number_input("開始位置",min_value=0,value=0,step=1,key="external_offset")
+    limit=b.number_input("最大件数",min_value=1,max_value=50,value=10,step=1,key="external_limit")
+    try:
+        preview=make_batch(c.root,run,offset,limit)
+    except (ValueError,OSError,KeyError):
+        st.info("対象となる英文がありません。")
+        return
+    bid=preview["batch_id"]
+    st.text("Batch ID: "+bid)
+    st.caption(f"{len(preview['records'])}件。エクスポートには英文・訳・内容ハッシュが含まれます。")
+    with st.expander("外部へ渡すデータの確認"):
+        table(preview["records"])
+    allow=st.checkbox("機密情報・個人情報・利用条件を確認し、この内容を外部サービスに渡してよいと判断しました。",key="transfer:"+bid)
+    if st.button("評価依頼JSONを準備",disabled=not allow,key="external_export"):
+        try:
+            export_batch(c.root,run,offset,limit,True)
+            st.session_state["external_batch"]=bid
+        except (ValueError,OSError,KeyError):
+            st.error("評価依頼を保存できません。")
+    if st.session_state.get("external_batch")==bid and allow:
+        st.download_button("評価依頼JSONをダウンロード",canonical(preview),file_name="evaluation-request.json",mime="application/json")
+        st.caption("ChatGPT等でファイルを添付し、instructionsに従ってresponse JSONのみを返すよう依頼してください。")
+    st.subheader("評価結果の取り込み")
+    provider=st.selectbox("評価元",PROVIDERS,key="external_provider")
+    model=st.text_input("モデル名（確認できない場合は unknown）",key="external_model",max_chars=120)
+    uploaded=st.file_uploader("応答JSON",type=["json"],key="response:"+bid)
+    confirm=st.checkbox("実際の評価元・モデル名・応答内容を確認しました。",key="provenance:"+bid)
+    if st.button("評価結果を取り込む",disabled=uploaded is None or not confirm or not model.strip(),key="external_import"):
+        try:
+            paths=import_results(c.root,bid,json_obj(uploaded.getvalue()),provider,model,True)
+            st.success(f"{len(paths)}件を取り込みました。Review Workspaceで確認してください。")
+        except (ValueError,OSError,TypeError,KeyError,AttributeError):
+            st.error("取り込みを拒否しました。依頼ID、レコードID、入力ハッシュ、件数、スキーマを確認してください。")
+    st.caption("評価元・モデル名は申告情報です。認証済みモデルIDや実測トークン使用量ではありません。")
+
+def provider_comparison(c):
+    from pipeline.experiment_compare import group_imports,label_template,save_comparison
+    from pipeline.provider_import import load_batch,json_obj
+    from pipeline.__main__ import canonical
+    st.subheader("同一入力・同一人手ラベルでの比較")
+    ids=sorted({e["metadata"]["batch_id"] for e in c.artifacts["evaluations"].values()
+                if e["metadata"].get("mode")=="manual_import"})
+    if not ids:
+        st.info("外部AI評価の取り込み後に比較できます。")
+        return
+    bid=st.selectbox("比較対象バッチ",ids,format_func=short,key="compare_batch")
+    try:
+        batch=load_batch(c.root,bid)
+        st.download_button("人手評価ラベルのテンプレート",canonical(label_template(batch)),file_name="human-labels.json",mime="application/json")
+        groups=group_imports(c,bid)
+        options={f"{p} / {m} / {h[:12]}":v for (p,m,h),v in groups.items()}
+        selected=st.multiselect("比較する評価結果",list(options),default=list(options),key="compare_groups:"+bid)
+        file=st.file_uploader("人間が確認したラベルJSON",type=["json"],key="labels:"+bid)
+        if st.button("比較実験を保存",disabled=not selected or file is None,key="compare_save"):
+            path=save_comparison(c.root,bid,json_obj(file.getvalue()),{s:options[s] for s in selected})
+            st.session_state["comparison_id"]=path.parent.name
+        # Saved reports are selected by exact content hash.
+        from dashboard.catalog import safe_bytes,HASH
+        from pipeline.__main__ import digest
+        directory=c.root/"experiments"
+        reports={}
+        if directory.is_dir() and not directory.is_symlink():
+            for folder in sorted(directory.iterdir()):
+                if not HASH.fullmatch(folder.name): continue
+                try:
+                    report=json_obj(safe_bytes(c.root,folder/"comparison.json"))
+                    if digest(canonical(report))==folder.name and report["batch_id"]==bid:
+                        reports[folder.name]=report
+                except (ValueError,OSError,KeyError,TypeError): continue
+        key=select_artifact(reports,"保存済み比較実験","saved_comparison")
+        if key:
+            report=reports[key]
+            st.caption(f"split: {report['split']} / {report['record_count']}件 / 人手ラベル {short(report['labels_sha256'])}")
+            rows=[{"評価元":g["name"],"項目":k,**v} for g in report["groups"] for k,v in g["checks"].items()]
+            table(rows)
+            metric=st.selectbox("可視化する指標",["f1","precision","recall","coverage","accuracy_when_decided"],key="comparison_metric")
+            if rows: st.bar_chart(pd.DataFrame(rows).pivot(index="項目",columns="評価元",values=metric))
+            st.subheader("不一致・判断保留の分析")
+            table([{"評価元":g["name"],**e} for g in report["groups"] for e in g["errors"]])
+    except (ValueError,OSError,KeyError,TypeError,AttributeError):
+        st.error("比較できません。バッチ、全件の評価結果、共通人手ラベルを確認してください。")
+    st.caption("モデルの正答率ではなく、ソース文の品質問題検出を比較します。unknownは合格扱いしません。モデル名は申告情報です。")
+
 def experiments(c):
     st.header("Experiment Lab")
+    external_evaluation(c)
+    st.divider()
+    provider_comparison(c)
+    st.divider()
+    st.subheader("既存ベンチマーク")
     st.caption("保存されたベンチマークのみ。実データか合成データかは入力・ラベルの出典を確認してください。異なるsplitやラベルを無条件に比較しません。")
     key=select_artifact(c.artifacts["benchmarks"],"ベンチマーク成果物","benchmark")
     if not key: return
