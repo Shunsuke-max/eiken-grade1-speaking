@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {decode,align,reference,prepare} from "../assets/pronunciation-core.mjs";
+assert.deepEqual(decode([9,0,0,9,0,0,0,9,0,9,0,0,0,0,9],5,["R","[PAD]","L"],1),["R","R","L"]);
+assert.equal(align(["R","AY","T"],["L","AY","T"]).agreement,67);
+assert.deepEqual(align(["R","AY","T"],["R","T"]).matches,["R",null,"T"]);
+assert.equal(align(["R"],["R","L"]).insertions,1);
+assert.deepEqual(reference("Right!",{right:"R AY1 T"}),[{word:"right",phones:["R","AY","T"]}]);
+assert.throws(()=>reference("Unknown",{}));
+assert.throws(()=>prepare(new Float32Array(16000)),/小さすぎ/);
+const normalized=prepare(Float32Array.from({length:16000},(_,i)=>.1*Math.sin(i/20)));
+assert.equal(normalized.length,16000);
+console.log("pronunciation core tests passed");
