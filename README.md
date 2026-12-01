@@ -95,3 +95,18 @@ Kokoro音声では、メモリ → IndexedDB → 同一オリジンの shared-au
 - 生成済み音声は公開コーパスの派生物のみ。チェックポイントブランチは公開リポジトリ上に存在するが、Pages配信対象のmainには含まれない。個人データを入れない。
 - Actionsの同時実行数は最大8を要求するが、サービスのキューや割当で制約される。理論速度を保証しない。実際の8並列フル生成は公開後に実測する。進捗は各ジョブログの DURABLE_CHECKPOINT と統合ログ ASSEMBLED_AUDIO で確認する。公開候補PRの自動作成権限がない場合は比較URLから手動作成する。
 - CIはローカルbare Git remoteを使い、実MP3を2件生成・push、作業領域を破棄、リモートから再取得、追加1件のみ生成し、先の2件のハッシュ・メタデータが変化しないことを検証する。GitHubリモート書き込み権限と8並列全件運用は別途確認する。
+
+
+## 発音練習（試験版）
+
+表現・例文・公開後の応答例の「発音練習」から、選択中の音声エンジンでお手本を聴き、最大29秒の録音・再生・ブラウザ内音素分析を行えます。マイク権限が必要です。録音音声は端末内で処理し、外部サーバーへ送信しません。録音や分析結果は永続化しません。
+
+- **音声前処理**: 16kHz モノラルへ変換し、無音に近い録音や音割れ（クリッピング）を検査します。前後の長い無音は 200ms の余白を残してトリミングし、境界の発話欠けを防ぐため最小 160ms の余白を確保したうえで平均 0・分散 1 へ正規化します。
+- **音素認識モデル**: HuBERT 音素 CTC ONNX（`ron-jo/hubert-base-phoneme-en-onnx` の固定コミット `f3bb2cd6e990ec859a9a2f7bb5e29d083893dd41` / `hubert_phoneme_emb.onnx`、Apache-2.0、約 116 MiB、SHA-256 `de142bc9db527a97ec61d2e8b42722acb78d20c28ee046d2a3e0d95cfbb49f74`）を ONNX Runtime Web 1.22.0 の WASM（単一スレッド、GitHub Pages 互換）で Web Worker 内推論します。出力テンソルは `logits`（43 トークン: 39 ARPAbet + `[UNK]` / `[PAD]`(CTC blank=40) / `<s>` / `</s>`）のみを取得します。
+- **辞書とアライメント**: CMU Pronouncing Dictionary 3.0.0（ISC、SHA-256 検証済み）の複数発音バリエーションと、本サイト固有語の補足辞書・所有格規則を用いて参照音素を生成し、動的計画法により単語ごとの最適な発音バリエーションを選択して置換・脱落（未検出）・挿入（余分）を比較します。数字を含む英文や辞書外単語は分析不可として明示します。
+- **キャッシュとリソース解放**: 初回の明示的な分析時にモデルと辞書を取得し、SHA-256 検証後に Cache Storage（`expression-pronunciation-v2`）へ保存します。2 回目以降はキャッシュまたはメモリ常駐 Worker を再利用します。ダイアログを閉じる・タブを離れる・ページ遷移する際はマイクと実行中処理を直ちに解放し、一定時間未操作の Worker も自動解放します。モーダル下部からモデルキャッシュを手動削除できます。
+- **限界と位置づけ**: 一致度は CTC 音素列の編集距離に基づく参考値であり、GOP、Forced Alignment、人間校正済みの発音採点、流暢さ・イントネーション評価ではありません。方言・連結・弱化・マイク環境・認識誤りでも差が出ます。外部の有料 API や専用サーバーは不要です。
+
+テスト: `node scripts/test-pronunciation.mjs`、`npx playwright test lab/demo.spec.mjs tests_web/speech.spec.mjs tests_web/pronunciation.spec.mjs --workers=1`。
+モデル: https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx
+辞書: https://github.com/words/cmu-pronouncing-dictionary
