@@ -4,7 +4,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const audio=window.ExpressionAudio;
 const speechIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path class="play-icon" d="M8 5v14l11-7z"/><rect class="stop-icon" x="6" y="6" width="12" height="12" rx="1"/></svg>';
 const speechLabels={phrase:"表現を再生",example:"例文を再生",question:"A を再生",dialogue:"対話全体を再生","practice-answer":"応答例を再生"};
-function speechButton(text,label,kind=""){return '<button type="button" class="speech-button" data-kind="'+esc(kind)+'" data-speech="'+esc(text)+'" aria-label="'+esc(label)+'" aria-pressed="false">'+speechIcon+'<span class="play-label">'+esc(speechLabels[kind]||"再生")+'</span><span class="stop-label" aria-hidden="true">停止</span></button>';}
+function speechButton(text,label,kind=""){return '<button type="button" class="speech-button" data-kind="'+esc(kind)+'" data-speech="'+esc(text)+'" aria-label="'+esc(label)+'" aria-pressed="false">'+speechIcon+'<span class="play-label">'+esc(speechLabels[kind]||"再生")+'</span><span class="stop-label" aria-hidden="true">停止</span></button>'+(["phrase","example","practice-answer"].includes(kind)?'<button type="button" class="pronunciation-button" data-pronunciation="'+esc(text)+'" aria-label="発音練習: '+esc(text)+'">発音練習</button>':"");}
 let collection="conversation", data=null, visible=[], current=null, request=0;
 let progress={};try{progress=JSON.parse(localStorage.getItem("expression-progress-v1")||"{}")||{};}catch{}
 const cache=new Map();
