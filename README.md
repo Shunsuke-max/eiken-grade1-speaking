@@ -99,13 +99,14 @@ Kokoro音声では、メモリ → IndexedDB → 同一オリジンの shared-au
 
 ## 発音練習（試験版）
 
-表現・例文・公開後の応答例の「発音練習」から、選択中の音声エンジンでお手本を再生し、最大29秒録音・再生・分析する。マイク権限が必要。音声は端末外へ送信せず、閉じる/タブを離れると録音・Workerを破棄する。録音や評価は永続化しない。
+表現・例文・公開後の応答例の「発音練習」から、選択中の音声エンジンでお手本を聴き、最大29秒の録音・再生・ブラウザ内音素分析を行えます。マイク権限が必要です。録音音声は端末内で処理し、外部サーバーへ送信しません。録音や分析結果は永続化しません。
 
-- 16kHz monoに変換、無音に近い録音・クリッピングを検査、平均0/分散1へ正規化。
-- HuBERT音素CTC ONNX (ron-jo/hubert-base-phoneme-en-onnx, Apache-2.0, SHA-256 87d0debefeef6ebbc2b5e5bcdafeeebf171714c424abe517c66cedac198eba06) をONNX Runtime Web 1.22.0のWASM/単一スレッドでWorker内推論。初回の明示的な分析でモデル約122MB、ランタイム、CMU辞書、元モデルのvocab.jsonを取得する。モデルはハッシュ検証後にCache Storageへ保存、保存不可でも分析を試みる。上流のラベル辞書は未固定で、取得不可・仕様不一致では評価を中止する。
-- CMU Pronouncing Dictionary 3.0.0 (ISC) の米国英語の先頭辞書読みと、CTC greedy decodeで得た音素列を編集距離で比較。単語別に対応した音素を表示。数字と辞書外単語は分析不可。複数の正しい読み、アクセント、自然な弱化・連結を十分には扱わない。
-- 一致度は編集距離に由来する参考値であり、GOP、forced alignment、人間校正済み評価、流暢さ・イントネーション評価ではない。認識誤りも含まれる。音素モデル実動作・CORS・辞書取得・スマートフォン性能・人間評価との一致は未検証。外部推論APIやAPIキーは不要。
+- **音声前処理**: 16kHz モノラルへ変換し、無音に近い録音や音割れ（クリッピング）を検査します。前後の長い無音は 200ms の余白を残してトリミングし、境界の発話欠けを防ぐため最小 160ms の余白を確保したうえで平均 0・分散 1 へ正規化します。
+- **音素認識モデル**: HuBERT 音素 CTC ONNX（`ron-jo/hubert-base-phoneme-en-onnx` の固定コミット `f3bb2cd6e990ec859a9a2f7bb5e29d083893dd41` / `hubert_phoneme_emb.onnx`、Apache-2.0、約 116 MiB、SHA-256 `de142bc9db527a97ec61d2e8b42722acb78d20c28ee046d2a3e0d95cfbb49f74`）を ONNX Runtime Web 1.22.0 の WASM（単一スレッド、GitHub Pages 互換）で Web Worker 内推論します。出力テンソルは `logits`（43 トークン: 39 ARPAbet + `[UNK]` / `[PAD]`(CTC blank=40) / `<s>` / `</s>`）のみを取得します。
+- **辞書とアライメント**: CMU Pronouncing Dictionary 3.0.0（ISC、SHA-256 検証済み）の複数発音バリエーションと、本サイト固有語の補足辞書・所有格規則を用いて参照音素を生成し、動的計画法により単語ごとの最適な発音バリエーションを選択して置換・脱落（未検出）・挿入（余分）を比較します。数字を含む英文や辞書外単語は分析不可として明示します。
+- **キャッシュとリソース解放**: 初回の明示的な分析時にモデルと辞書を取得し、SHA-256 検証後に Cache Storage（`expression-pronunciation-v2`）へ保存します。2 回目以降はキャッシュまたはメモリ常駐 Worker を再利用します。ダイアログを閉じる・タブを離れる・ページ遷移する際はマイクと実行中処理を直ちに解放し、一定時間未操作の Worker も自動解放します。モーダル下部からモデルキャッシュを手動削除できます。
+- **限界と位置づけ**: 一致度は CTC 音素列の編集距離に基づく参考値であり、GOP、Forced Alignment、人間校正済みの発音採点、流暢さ・イントネーション評価ではありません。方言・連結・弱化・マイク環境・認識誤りでも差が出ます。外部の有料 API や専用サーバーは不要です。
 
-テスト: node scripts/test-pronunciation.mjs、node --check assets/pronunciation.js、node --check assets/pronunciation-worker.mjs。
+テスト: `node scripts/test-pronunciation.mjs`、`npx playwright test lab/demo.spec.mjs tests_web/speech.spec.mjs tests_web/pronunciation.spec.mjs --workers=1`。
 モデル: https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx
 辞書: https://github.com/words/cmu-pronouncing-dictionary

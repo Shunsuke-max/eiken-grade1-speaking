@@ -22,5 +22,6 @@ jobs:
       - run: |
           node --check assets/app.js
           node --check assets/pronunciation.js
+          node --check assets/pronunciation-core.mjs
           node --check assets/pronunciation-worker.mjs
       - run: node scripts/validate-data.mjs
