@@ -45,8 +45,7 @@
   control.disabled=!ai?.supported;
   control.addEventListener("change",()=>{stop();preferences();});
  }
- $("ai-clear").disabled=!ai?.supported;
- $("ai-clear").addEventListener("click",async()=>{stop();try{const cleared=await ai.clear();sayStatus(cleared?"保存した音声を削除しました。":"メモリ内の音声を削除しました。");}catch{sayStatus("音声キャッシュを削除できませんでした。");}});
+
  stopButton.addEventListener("click",()=>stop("停止しました。"));
  document.addEventListener("click",event=>{const b=event.target.closest?.("button[data-speech]");if(b&&!b.disabled)play(b);});
  window.addEventListener("pagehide",()=>stop());

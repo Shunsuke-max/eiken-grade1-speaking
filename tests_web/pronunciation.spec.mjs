@@ -211,6 +211,9 @@ test("pronunciation practice flow: sample audio, record, stop, analyze, tips, wa
   const dialog = page.locator("dialog.pronunciation-dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(".pronunciation-target")).toHaveText(targetText);
+  await expect(dialog.locator("[data-action=clear-cache]")).toHaveCount(0);
+  await expect(dialog.locator("[data-action=analyze]")).toBeHidden();
+  await expect(dialog.locator("[data-action=stop]")).toBeHidden();
 
   // Sample audio playback inside dialog
   const sampleBtn = dialog.locator("[data-speech]");
@@ -230,8 +233,16 @@ test("pronunciation practice flow: sample audio, record, stop, analyze, tips, wa
   await expect(dialog.locator("[data-action=analyze]")).toBeEnabled();
   expect(await page.evaluate(() => window.__pronTest.micStopped)).toBe(1);
 
-  // Analyze -> results rendered with match/sub/del/ins chips & articulatory tips
+  // Learner-facing candidates first; technical evidence remains available in details.
   await dialog.locator("[data-action=analyze]").click();
+  await expect(dialog.locator(".pronunciation-result-heading")).toHaveText("練習のポイント");
+  await expect(dialog.locator(".review-candidate")).toHaveText("right");
+  await expect(dialog.locator(".pronunciation-review-item").getByRole("button",{name:"right の単語音声を聴く"})).toBeVisible();
+  await expect(dialog.locator(".pronunciation-compare-actions")).toBeVisible();
+  await expect(dialog.locator(".pronunciation-tips")).toContainText("right");
+  await expect(dialog.locator(".pronunciation-analysis-detail")).not.toHaveAttribute("open","");
+  await expect(dialog.locator(".pronunciation-score")).toBeHidden();
+  await dialog.locator(".pronunciation-analysis-detail > summary").click();
   await expect(dialog.locator(".pronunciation-score")).toHaveText("78%");
   await expect(dialog.locator(".pronunciation-words .phone-sub")).toContainText("R → L");
   await expect(dialog.locator(".pronunciation-words .phone-del")).toContainText("T → 未検出");

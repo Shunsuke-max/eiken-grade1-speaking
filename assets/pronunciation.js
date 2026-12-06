@@ -12,18 +12,19 @@
   dialog.setAttribute("closedby", "closerequest");
   dialog.innerHTML = [
     '<div class="pronunciation-header">',
-      '<h2 id="pronunciation-dialog-title">発音練習 <span class="pronunciation-badge">試験版</span></h2>',
+      '<h2 id="pronunciation-dialog-title">発音練習</h2>',
       '<button type="button" class="pronunciation-icon-close" data-action="close" aria-label="発音練習を閉じる">✕</button>',
     '</div>',
     '<div class="pronunciation-target-box">',
       '<p class="pronunciation-target"></p>',
     '</div>',
-    '<p class="pronunciation-intro">録音は端末内で処理されます。初回分析時は約116MB以上の通信が必要です。</p>',
+    '<p class="pronunciation-intro">録音は端末内で処理されます。</p>',
+    '<p class="pronunciation-step" aria-live="polite">1 / 3　聴いて話す</p>',
     '<div class="pronunciation-actions">',
       '<button type="button" class="speech-button pronunciation-sample-btn" data-speech="" data-kind="example" aria-pressed="false">' + PLAY_ICON + '<span class="play-label">お手本を聴く</span><span class="stop-label" aria-hidden="true">停止</span></button>',
       '<button type="button" class="pronunciation-primary" data-action="record">録音開始</button>',
-      '<button type="button" data-action="stop" disabled>録音停止</button>',
-      '<button type="button" class="pronunciation-analyze" data-action="analyze" disabled>音素を分析</button>',
+      '<button type="button" data-action="stop" disabled hidden>録音停止</button>',
+      '<button type="button" class="pronunciation-analyze" data-action="analyze" disabled hidden>発音を確認</button>',
     '</div>',
     '<div class="pronunciation-recording-bar" hidden>',
       '<span class="pronunciation-rec-dot" aria-hidden="true"></span>',
@@ -40,9 +41,8 @@
       '<progress class="pronunciation-progress" max="100" value="0" hidden></progress>',
     '</div>',
     '<div class="pronunciation-results" aria-live="polite"></div>',
-    '<p class="pronunciation-note">米国英語の辞書音素との一致度は参考値です。発音能力の採点ではありません。方言や認識誤りでも差が出ます。</p>',
+    '<p class="pronunciation-note" hidden>米国英語の辞書音素との比較結果です。方言や認識誤りでも差が出るため、発音の採点には使えません。</p>',
     '<div class="pronunciation-footer">',
-      '<button type="button" class="pronunciation-secondary" data-action="clear-cache">モデルキャッシュを削除</button>',
       '<button type="button" data-action="close">閉じる</button>',
     '</div>'
   ].join("");
@@ -63,7 +63,8 @@
   const recordButton = q("[data-action=record]");
   const stopButton = q("[data-action=stop]");
   const analyzeButton = q("[data-action=analyze]");
-  const clearCacheButton = q("[data-action=clear-cache]");
+  const stepEl = q(".pronunciation-step");
+  const noteEl = q(".pronunciation-note");
 
   let stream = null;
   let recorder = null;
@@ -108,13 +109,28 @@
     stopButton.disabled = next !== "recording";
     analyzeButton.disabled = busy || !blob;
     sampleButton.disabled = busy;
-    clearCacheButton.disabled = busy;
+    recordButton.hidden = next === "recording" || next === "stopping" || next === "analyzing";
+    stopButton.hidden = next !== "recording";
+    analyzeButton.hidden = !blob || busy;
+    recordButton.textContent = blob ? "録音し直す" : "録音開始";
+    const hasResults = !!resultsEl.children.length;
+    stepEl.textContent = next === "analyzing" ? "3 / 3　分析中" : hasResults ? "3 / 3　聞き比べる" : blob ? "2 / 3　録音を確認" : "1 / 3　聴いて話す";
+    noteEl.hidden = !hasResults;
+    dialog.dataset.phase = next;
+    dialog.dataset.result = String(hasResults);
+    analyzeButton.textContent = hasResults ? "もう一度分析" : "発音を確認";
+    for (const b of resultsEl.querySelectorAll("button")) b.disabled = busy;
     recBar.hidden = next !== "recording";
     if (!busy) {
       setProgress(null);
       window.ExpressionAudio?.sync(dialog);
+      const own = resultsEl.querySelector(".pronunciation-own-play"); if(own) own.disabled=!blob;
     }
   }
+
+  player.addEventListener("play",()=>{window.ExpressionAudio?.stop();const b=resultsEl.querySelector(".pronunciation-own-play");if(b)b.textContent="録音の再生を停止";});
+  for(const event of ["pause","ended"])player.addEventListener(event,()=>{const b=resultsEl.querySelector(".pronunciation-own-play");if(b)b.textContent="自分の録音を聴く";});
+  dialog.addEventListener("click",event=>{if(event.target.closest?.("button[data-speech]"))player.pause();});
 
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(sec));
@@ -298,7 +314,7 @@
     setStatus("");
     dialog.showModal();
     window.ExpressionAudio?.sync(dialog);
-    recordButton.focus();
+    sampleButton.disabled ? recordButton.focus() : sampleButton.focus();
   }
 
   dialog.addEventListener("close", () => {
@@ -403,7 +419,7 @@
         player.src = blobUrl;
         playerWrap.hidden = false;
         setPhase("idle");
-        setStatus("録音完了");
+        setStatus("録音完了。初回の分析には約116MB以上の通信が必要です。");
         analyzeButton.focus();
       };
 
@@ -411,6 +427,7 @@
       recTimeEl.textContent = "00:00 / 00:29";
       recorder.start(250);
       setPhase("recording");
+      stopButton.focus();
       setStatus("録音中…（最大29秒）");
       startMeter(stream);
       tickTimer = setInterval(() => {
@@ -466,7 +483,54 @@
 
   function renderResults(data) {
     resultsEl.replaceChildren();
-
+    const resultHeading = document.createElement("h3");
+    resultHeading.className = "pronunciation-result-heading";
+    resultHeading.tabIndex = -1;
+    resultHeading.textContent = "練習のポイント";
+    resultsEl.append(resultHeading);
+    const allWords = Array.isArray(data.details) ? data.details : [];
+    const candidates = allWords.filter(w => !w.matched);
+    const overview = document.createElement("p");
+    overview.className = "pronunciation-overview";
+    overview.textContent = !allWords.length ? "単語ごとの比較結果はありません。録音を聞き直してみましょう。" : candidates.length ? `${candidates.length} / ${allWords.length} 語に聞き比べの候補があります。` : "聞き比べが必要な箇所は検出されませんでした。";
+    resultsEl.append(overview);
+    const sentence = document.createElement("div");
+    sentence.className = "pronunciation-sentence-review";
+    for (const word of allWords) {
+      const span = document.createElement("span");
+      span.className = word.matched ? "review-word" : "review-word review-candidate";
+      span.textContent = word.word;
+      if (!word.matched) span.setAttribute("aria-label", word.word + "：聞き比べ候補");
+      sentence.append(span, document.createTextNode(" "));
+    }
+    if (allWords.length) resultsEl.append(sentence);
+    const listen = document.createElement("div"); listen.className = "pronunciation-compare-actions";
+    const full = sampleButton.cloneNode(true); full.removeAttribute("data-playing"); full.setAttribute("aria-pressed","false"); full.dataset.speech = targetEl.textContent; full.querySelector(".play-label").textContent="お手本を聴く";
+    const own = document.createElement("button"); own.type = "button"; own.className = "pronunciation-own-play"; own.textContent = "自分の録音を聴く";
+    own.addEventListener("click", () => { if(phase !== "idle" || !blob) return; if(!player.paused){player.pause();return;} window.ExpressionAudio?.stop(); player.currentTime=0; player.play().catch(()=>setStatus("録音を再生できませんでした。","error")); });
+    listen.append(full, own); resultsEl.append(listen);
+    if (candidates.length) {
+      const list = document.createElement("div");
+      list.className = "pronunciation-review-list";
+      for (const word of candidates) {
+        const item = document.createElement("div");
+        item.className = "pronunciation-review-item";
+        const name = document.createElement("strong"); name.textContent = word.word;
+        const play = document.createElement("button");
+        play.type = "button"; play.className = "speech-button"; play.dataset.speech = word.word; play.dataset.kind = "example"; play.setAttribute("aria-pressed","false");
+        play.setAttribute("aria-label",word.word+" の単語音声を聴く");
+        play.innerHTML = PLAY_ICON + '<span class="play-label">単語を聴く</span><span class="stop-label" aria-hidden="true">停止</span>';
+        const row = document.createElement("div"); row.className = "pronunciation-review-row"; row.append(name,play); item.append(row);
+        const hint = document.createElement("p");
+        const messages = [];
+        if (word.substitutions > 0) messages.push("別の音として認識された箇所");
+        if (word.deletions > 0) messages.push("検出できなかった音");
+        if (word.insertionCount > 0) messages.push("余分に認識された音");
+        hint.textContent = messages.length ? messages.join("・") + "があります。" : "お手本と聞き比べてみましょう。";
+        item.append(hint); list.append(item);
+      }
+      resultsEl.append(list);
+    }
     const summary = document.createElement("section");
     summary.className = "pronunciation-summary";
 
@@ -517,7 +581,10 @@
     }
 
     summary.append(header, stats, legend);
-    resultsEl.append(summary);
+    const detailWrap = document.createElement("details");
+    detailWrap.className = "pronunciation-analysis-detail";
+    const detailLabel = document.createElement("summary"); detailLabel.textContent = "詳しい分析結果";
+    detailWrap.append(detailLabel, summary);
 
     const wordsWrap = document.createElement("div");
     wordsWrap.className = "pronunciation-words";
@@ -594,7 +661,7 @@
       card.append(wordHead, phonesRow);
       wordsWrap.append(card);
     }
-    resultsEl.append(wordsWrap);
+    detailWrap.append(wordsWrap);
 
     if (Array.isArray(data.tips) && data.tips.length) {
       const tipsBox = document.createElement("section");
@@ -606,7 +673,9 @@
       for (const item of data.tips) {
         const li = document.createElement("li");
         const b = document.createElement("strong");
-        b.textContent = item.label + ": ";
+        const pair = Array.isArray(item.pair) ? item.pair : String(item.label).split(" / ");
+        const words = [...new Set(candidates.filter(w => (w.ops || []).some(op => op.type === "substitute" && pair.includes(op.expected) && pair.includes(op.actual))).map(w=>w.word))];
+        b.textContent = (words.length ? words.join("・") + " — " : "") + item.label + ": ";
         li.append(b, document.createTextNode(item.tip));
         list.append(li);
       }
@@ -641,7 +710,13 @@
       metaLine.textContent = parts.join(" / ");
       detailsEl.append(metaLine);
     }
-    resultsEl.append(detailsEl);
+    detailWrap.append(detailsEl);
+    resultsEl.append(detailWrap);
+    const retry = document.createElement("button");
+    retry.type = "button"; retry.className = "pronunciation-primary pronunciation-retry"; retry.textContent = "もう一度練習する";
+    retry.addEventListener("click", () => { if (phase === "idle") recordButton.click(); });
+    resultsEl.append(retry);
+    window.ExpressionAudio?.sync(resultsEl);
   }
 
   function ensureWorker() {
@@ -662,6 +737,7 @@
     setProgress(-1);
     setStatus("分析準備中…");
     resultsEl.replaceChildren();
+    noteEl.hidden = true;
 
     const fail = (message, recoverable = false) => {
       if (id !== epoch) return;
@@ -697,7 +773,9 @@
           analysisTimer = null;
           renderResults(data);
           setPhase("idle");
-          setStatus("分析完了");
+          setStatus("");
+          resultsEl.querySelector(".pronunciation-result-heading")?.focus({preventScroll:true});
+          resultsEl.scrollIntoView({block:"start",behavior:"auto"});
           scheduleIdleDispose();
         }
       };
@@ -715,22 +793,15 @@
     }
   });
 
-  clearCacheButton.addEventListener("click", async () => {
-    if (phase !== "idle") return;
-    setStatus("モデルキャッシュを削除中…");
-    try {
-      terminateWorker();
-      let deleted = false;
-      if (typeof caches !== "undefined") {
-        const d2 = await caches.delete("expression-pronunciation-v2");
-        const d1 = await caches.delete("expression-pronunciation-v1");
-        deleted = !!(d2 || d1);
-      }
-      setStatus(deleted ? "音素モデルと辞書のキャッシュを削除しました。" : "削除対象のキャッシュはありませんでした。");
-    } catch {
-      setStatus("キャッシュを削除できませんでした。", "error");
-    }
-  });
+  // Internal maintenance only; never expose cache deletion in the learner UI.
+  async function clearModelCache() {
+    if (phase !== "idle") return false;
+    terminateWorker();
+    if (typeof caches === "undefined") return false;
+    const d2 = await caches.delete("expression-pronunciation-v2");
+    const d1 = await caches.delete("expression-pronunciation-v1");
+    return d2 || d1;
+  }
 
   window.addEventListener("pagehide", () => {
     stopActiveWork({ terminateIdleWorker: true, clearResults: true });
@@ -749,6 +820,7 @@
 
   window.ExpressionPronunciation = {
     openForText,
+    clearModelCache,
     dispose: () => stopActiveWork({ terminateIdleWorker: true, clearResults: true })
   };
 })();

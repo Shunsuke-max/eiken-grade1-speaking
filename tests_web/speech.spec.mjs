@@ -147,8 +147,8 @@ test("Kokoro default uses local worker, two voices, cancellation and cache witho
  await expect(page.locator("#speech-status")).toContainText("生成に失敗");
  await expect(button).toHaveAttribute("aria-pressed","false");
  expect(await page.evaluate(()=>window.__speech.records.length)).toBe(0);
- await page.locator("#ai-clear").click();
- await expect(page.locator("#speech-status")).toContainText("削除しました");
+ await expect(page.locator("#ai-clear")).toHaveCount(0);
+ expect(await page.evaluate(()=>window.ExpressionKokoro.clear())).toBe(true);
 });
 
 test("shared MP3 is verified, reused across reload and avoids loading the AI worker",async({page})=>{
