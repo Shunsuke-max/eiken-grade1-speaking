@@ -119,13 +119,18 @@
     dialog.dataset.phase = next;
     dialog.dataset.result = String(hasResults);
     analyzeButton.textContent = hasResults ? "もう一度分析" : "発音を確認";
-    for (const b of resultsEl.querySelectorAll("[data-speech]")) b.disabled = busy;
+    for (const b of resultsEl.querySelectorAll("button")) b.disabled = busy;
     recBar.hidden = next !== "recording";
     if (!busy) {
       setProgress(null);
       window.ExpressionAudio?.sync(dialog);
+      const own = resultsEl.querySelector(".pronunciation-own-play"); if(own) own.disabled=!blob;
     }
   }
+
+  player.addEventListener("play",()=>{window.ExpressionAudio?.stop();const b=resultsEl.querySelector(".pronunciation-own-play");if(b)b.textContent="録音の再生を停止";});
+  for(const event of ["pause","ended"])player.addEventListener(event,()=>{const b=resultsEl.querySelector(".pronunciation-own-play");if(b)b.textContent="自分の録音を聴く";});
+  dialog.addEventListener("click",event=>{if(event.target.closest?.("button[data-speech]"))player.pause();});
 
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(sec));
@@ -499,6 +504,11 @@
       sentence.append(span, document.createTextNode(" "));
     }
     if (allWords.length) resultsEl.append(sentence);
+    const listen = document.createElement("div"); listen.className = "pronunciation-compare-actions";
+    const full = sampleButton.cloneNode(true); full.removeAttribute("data-playing"); full.setAttribute("aria-pressed","false"); full.dataset.speech = targetEl.textContent; full.querySelector(".play-label").textContent="お手本を聴く";
+    const own = document.createElement("button"); own.type = "button"; own.className = "pronunciation-own-play"; own.textContent = "自分の録音を聴く";
+    own.addEventListener("click", () => { if(phase !== "idle" || !blob) return; if(!player.paused){player.pause();return;} window.ExpressionAudio?.stop(); player.currentTime=0; player.play().catch(()=>setStatus("録音を再生できませんでした。","error")); });
+    listen.append(full, own); resultsEl.append(listen);
     if (candidates.length) {
       const list = document.createElement("div");
       list.className = "pronunciation-review-list";
@@ -663,7 +673,9 @@
       for (const item of data.tips) {
         const li = document.createElement("li");
         const b = document.createElement("strong");
-        b.textContent = item.label + ": ";
+        const pair = Array.isArray(item.pair) ? item.pair : String(item.label).split(" / ");
+        const words = [...new Set(candidates.filter(w => (w.ops || []).some(op => op.type === "substitute" && pair.includes(op.expected) && pair.includes(op.actual))).map(w=>w.word))];
+        b.textContent = (words.length ? words.join("・") + " — " : "") + item.label + ": ";
         li.append(b, document.createTextNode(item.tip));
         list.append(li);
       }

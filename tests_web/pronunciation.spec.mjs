@@ -238,6 +238,8 @@ test("pronunciation practice flow: sample audio, record, stop, analyze, tips, wa
   await expect(dialog.locator(".pronunciation-result-heading")).toHaveText("練習のポイント");
   await expect(dialog.locator(".review-candidate")).toHaveText("right");
   await expect(dialog.locator(".pronunciation-review-item").getByRole("button",{name:"right の単語音声を聴く"})).toBeVisible();
+  await expect(dialog.locator(".pronunciation-compare-actions")).toBeVisible();
+  await expect(dialog.locator(".pronunciation-tips")).toContainText("right");
   await expect(dialog.locator(".pronunciation-analysis-detail")).not.toHaveAttribute("open","");
   await expect(dialog.locator(".pronunciation-score")).toBeHidden();
   await dialog.locator(".pronunciation-analysis-detail > summary").click();
