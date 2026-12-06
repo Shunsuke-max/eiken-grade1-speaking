@@ -41,3 +41,18 @@ test("session completion reports rated count and skips do not create records",as
  await expect(page.locator("#learning-summary")).toContainText("0 / 5");
  await expect(page.locator("#learning-new")).toHaveText("108");
 });
+
+test("learning home precedes search, practice progresses and returns focus",async({page})=>{
+ await page.goto(url);await expect(page.locator("#learning-new")).toHaveText("108");
+ expect(await page.evaluate(()=>!!(document.querySelector("#learning-start").compareDocumentPosition(document.querySelector("#search"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
+ await page.locator("#learning-start").click();await expect(page.locator("#session-progress")).toHaveAttribute("value","1");await expect(page.locator("#next")).toHaveText("スキップ");
+ await page.locator("#reveal").click();await expect(page.locator("#reveal")).toBeHidden();
+ await page.locator('[data-grade="known"]').click();await expect(page.locator("#next")).toHaveText("次の問題");await expect(page.locator('[data-grade="known"]')).toHaveAttribute("aria-pressed","true");
+ await page.locator("#next").click();await expect(page.locator("#session-progress")).toHaveAttribute("value","2");await expect(page.locator("#reveal")).toBeVisible();
+ await page.locator("#close").click();await expect(page.locator("#practice")).toBeHidden();await expect(page.locator("#learning-start")).toBeFocused();
+});
+test("empty search can be reset",async({page})=>{
+ await page.goto(url);await expect(page.locator("#learning-new")).toHaveText("108");
+ await page.locator("#search").fill("no_such_expression_01234");await expect(page.locator("#empty")).toBeVisible();
+ await page.locator("#empty-reset").click();await expect(page.locator("#search")).toHaveValue("");await expect(page.locator("#empty")).toBeHidden();await expect(page.locator("#reset-filters")).toBeHidden();
+});
