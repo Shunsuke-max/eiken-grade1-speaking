@@ -13,3 +13,5 @@ jobs:
           node-version: '22'
       - run: node scripts/validate-data.mjs
       - run: node --check assets/app.js
+
+      - run: node scripts/test-learning.mjs
