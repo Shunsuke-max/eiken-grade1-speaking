@@ -75,7 +75,7 @@
  function generate(parts,progress){
   return new Promise((resolve,reject)=>{
    try{
-    if(!worker)worker=new Worker(new URL("assets/kokoro-worker.mjs?v=2",document.baseURI),{type:"module"});
+    if(!worker)worker=new Worker(new URL("assets/kokoro-worker.mjs?v=concise-1",document.baseURI),{type:"module"});
     const id=epoch;
     const fail=()=>{if(pending?.id!==id)return;clearTimeout(pending.timer);pending=null;worker?.terminate();worker=null;reject(Error("worker"));};
     const timer=setTimeout(fail,300000);
@@ -95,8 +95,8 @@
   if(id!==epoch)return;
   objectUrl=URL.createObjectURL(record.blob);player=new Audio(objectUrl);const a=player;
   a.playbackRate=rate;a.preservesPitch=true;
-  a.onplaying=()=>{if(id===epoch)callbacks.progress("AI音声を再生中（"+source+"）");};
-  a.onended=()=>{if(id===epoch){stop();callbacks.end("AI音声の再生が終了しました。");}};
+  a.onplaying=()=>{if(id===epoch)callbacks.progress("再生中…",source);};
+  a.onended=()=>{if(id===epoch){stop();callbacks.end("再生終了");}};
   a.onerror=()=>{if(id===epoch){stop();callbacks.error("音声ファイルを再生できませんでした。");}};
   a.play().catch(e=>{if(id===epoch){stop();callbacks.error(e?.name==="NotAllowedError"?"ブラウザが自動再生を制限しました。もう一度再生ボタンを押してください。":"AI音声を再生できませんでした。",e?.name==="NotAllowedError");}});
  }
@@ -113,7 +113,7 @@
    if(id!==epoch)return;
    let source="保存済み音声";
    if(!r){
-    callbacks.progress("共有音声を確認中…");
+    callbacks.progress("音声を準備中…");
     r=await shared(key,id);if(id!==epoch)return;
     if(r){source="共有キャッシュ";void save(r,version);}
    }
@@ -125,7 +125,7 @@
    }
    if(version===cacheEpoch)remember({...r,key:identity});
    playRecord(r,rate,callbacks,id,source);
-  }catch(e){if(id===epoch)callbacks.error("AI音声の生成に失敗しました。モデルの取得・端末のメモリ・ブラウザ設定を確認してください。");}
+  }catch(e){if(id===epoch)callbacks.error("音声の生成に失敗しました。通信状況を確認して再試行してください。");}
  }
  window.ExpressionKokoro={supported,play,stop,clear};
 })();

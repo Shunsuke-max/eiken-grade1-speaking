@@ -18,7 +18,7 @@ function refreshLearning(){
  const s=learning.summary(data.records,collection,learningState,Date.now());
  $("learning-due").textContent=s.due.length;$("learning-scheduled").textContent=s.scheduled.length;$("learning-new").textContent=s.fresh.length;
  $("learning-start").disabled=!s.due.length&&!s.fresh.length;
- $("learning-summary").textContent=s.due.length||s.fresh.length?"復習を優先し、残りは新しい表現に進みます。":"今は復習期限の来た表現がありません。ランダム練習もできます。";
+ $("learning-summary").textContent=s.due.length||s.fresh.length?"":"今日の復習は完了しました。";
 }
 function endSession(){session=null;$("learning-session").hidden=true;}
 function closePractice(){audio.stop();$("practice").hidden=true;current=null;endSession();}
@@ -44,7 +44,7 @@ function nextPractice(){
  if(!session){random();return;}session.index++;
  if(session.index<session.items.length){practice(session.items[session.index]);return;}
  const done=session.graded,total=session.items.length;closePractice();refreshLearning();
- $("learning-summary").textContent="練習終了： "+done+" / "+total+" 件を自己評価しました。未評価の問題は復習予定を変更していません。";
+ $("learning-summary").textContent="練習終了： "+done+" / "+total+" 件を評価済み。";
  $("learning-title").scrollIntoView({block:"center"});$("learning-limit").focus({preventScroll:true});
 }
 const key=r=>collection+":"+r.id;
@@ -56,7 +56,7 @@ async function load(name){
  try{let result=cache.get(name);if(!result){const response=await fetch("data/"+name+".json");if(!response.ok)throw Error("HTTP "+response.status);result=await response.json();if(result.schemaVersion!==1||!Array.isArray(result.records)||!Array.isArray(result.categories))throw Error("Unsupported schema");cache.set(name,result);}if(seq!==request)return;data=result;
  $("total").textContent=data.records.length;$("examples-total").textContent=data.records.reduce((n,r)=>n+r.examples.length,0);$("category-total").textContent=data.categories.length;
  for(const c of data.categories){const o=document.createElement("option");o.value=c.id;o.textContent=c.label;$("category").append(o);} $("status").textContent="";render();refreshLearning();renderComparison();saveLearning();
- }catch(err){if(seq!==request)return;$("status").textContent="データを読み込めませんでした。HTTPサーバー経由で開いて再試行してください。";console.error(err);}
+ }catch(err){if(seq!==request)return;$("status").textContent="読み込めませんでした。ページを再読み込みしてください。";console.error(err);}
 }
 function highlighted(e){let text=e.en,out="";for(const h of e.highlights||[]){const i=text.indexOf(h);if(i<0)continue;out+=esc(text.slice(0,i))+'<strong class="target">'+esc(h)+'</strong>';text=text.slice(i+h.length);}return out+esc(text);}
 function example(e,i){
@@ -70,7 +70,7 @@ function render(){if(!data)return;audio.stop();const q=$("search").value.trim().
  visible=data.records.filter(r=>(!$("category").value||r.category===$("category").value)&&(!$("priority").checked||r.priority)&&(numeric?r.id===numeric:terms.every(t=>JSON.stringify(r).toLocaleLowerCase().includes(t))));
  const fragment=document.createDocumentFragment();for(const cat of data.categories){const records=visible.filter(r=>r.category===cat.id);if(!records.length)continue;const section=document.createElement("section");section.className="category";const head=document.createElement("header");head.className="category-header";head.innerHTML="<h2>"+esc(cat.label)+"</h2><p>"+records.length+" 表現</p>";section.append(head,...records.map(card));fragment.append(section);} $("library").replaceChildren(fragment);audio.sync($("library"));$("empty").hidden=visible.length>0;$("random").disabled=!visible.length;$("next").disabled=!session&&!visible.length;
  $("count").textContent=visible.length+" 表現 / "+visible.reduce((n,r)=>n+r.examples.length,0)+" 用例";if(current&&!session&&!visible.some(r=>r.id===current.id)){$("practice").hidden=true;current=null;}}
-function practice(r){audio.stop();current=r;$("learning-session").hidden=!session;$("learning-session").textContent=session?"DAILY PRACTICE · "+(session.index+1)+" / "+session.items.length:"";$("next").disabled=false;$("next").textContent=session&&session.index===session.items.length-1?"練習を終了":"次の問題";const e=r.examples[Math.floor(Math.random()*r.examples.length)];$("partner").textContent=e.question||"日本語をヒントに英語で表現してください。";const pb=$("partner-speech");pb.hidden=!e.question;pb.dataset.speech=e.question||"";pb.innerHTML=speechIcon+'<span class="play-label">相手の発言を再生</span><span class="stop-label" aria-hidden="true">停止</span>';pb.setAttribute("aria-label","相手の発言を再生");audio.sync($("practice"));$("cue").textContent=r.practice?.cue||e.ja;$("answer").replaceChildren();$("answer").hidden=true;$("reveal").setAttribute("aria-expanded","false");$("reveal").disabled=false;
+function practice(r){audio.stop();current=r;$("learning-session").hidden=!session;$("learning-session").textContent=session?"DAILY PRACTICE · "+(session.index+1)+" / "+session.items.length:"";$("next").disabled=false;$("next").textContent=session&&session.index===session.items.length-1?"練習を終了":"次の問題";const e=r.examples[Math.floor(Math.random()*r.examples.length)];$("partner").textContent=e.question||"日本語から英語へ";const pb=$("partner-speech");pb.hidden=!e.question;pb.dataset.speech=e.question||"";pb.innerHTML=speechIcon+'<span class="play-label">相手の発言を再生</span><span class="stop-label" aria-hidden="true">停止</span>';pb.setAttribute("aria-label","相手の発言を再生");audio.sync($("practice"));$("cue").textContent=r.practice?.cue||e.ja;$("answer").replaceChildren();$("answer").hidden=true;$("reveal").setAttribute("aria-expanded","false");$("reveal").disabled=false;
  const p=document.createElement("p");p.className="english";p.textContent=e.en;const ja=document.createElement("p");ja.className="translation";ja.textContent=e.ja;const note=document.createElement("p");note.className="usage";note.textContent=r.usage||r.meaning; const line=document.createElement("div");line.className="spoken-line";line.append(p);line.insertAdjacentHTML("beforeend",speechButton(e.en,"応答例を再生","practice-answer"));$("answer").append(line,ja,note);audio.sync($("answer"));
  const grades=document.createElement("div");grades.className="learning-grades";for(const [level,label] of [["again","もう一度"],["hard","難しかった"],["known","言えた"],["easy","余裕で言えた"]]){const b=document.createElement("button");b.type="button";b.dataset.grade=level;b.textContent=label;b.addEventListener("click",()=>mark(r,level));grades.append(b);}$("answer").append(grades);const feedback=document.createElement("p");feedback.id="learning-feedback";feedback.setAttribute("role","status");$("answer").append(feedback); $("practice").hidden=false;$("practice").scrollIntoView({behavior:"smooth",block:"center"});$("reveal").focus({preventScroll:true});}
 function random(){let pool=visible.filter(r=>r.id!==current?.id);if(!pool.length)pool=visible;const review=pool.filter(r=>progress[key(r)]==="again");if(review.length&&Math.random()<.6)pool=review;if(pool.length)practice(pool[Math.floor(Math.random()*pool.length)]);}
