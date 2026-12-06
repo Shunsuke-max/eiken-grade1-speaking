@@ -19,7 +19,7 @@ Set up a directory OUT outside both corpus and repo, and download the exact pinn
 
 ```sh
 node scripts/extract-pronunciation-benchmark.mjs "$CORPUS" "$MODEL" "$DICT" "$OUT" train 50
-node scripts/evaluate-pronunciation-benchmark.py --train "$OUT/train-50.jsonl" --output "$OUT/pilot.json"
+python scripts/evaluate-pronunciation-benchmark.py --train "$OUT/train-50.jsonl" --output "$OUT/pilot.json"
 ````
 
 For a representative validation, use train 0 (all 2,500), choose the model on validation only. Freeze the protocol before extracting test 0. For final evaluation, add --final-test "$OUT/test-0.jsonl" and choose a new --output path. Outputs are exclusive-create; remove incomplete files manually only after inspecting them, or use a new private output folder. Full runs are compute-intensive. The extractor and experiment were added but actual corpus ingestion and training have not been run. Word/phone label mapping, speaker-bootstrap intervals, cross-L1 generalization and browser parity remain future work.

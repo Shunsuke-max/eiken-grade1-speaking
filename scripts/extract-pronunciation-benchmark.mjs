@@ -28,7 +28,11 @@ const wav=parseMap(await fs.readFile(path.join(root,split,"wav.scp"),"utf8"));
 if(mapping.size!==transcript.size||mapping.size!==wav.size||[...mapping.keys()].some(k=>!transcript.has(k)||!wav.has(k)))throw Error("Metadata IDs do not match");
 const labelsFile=await fs.readFile(path.join(root,"scores.json")).catch(()=>fs.readFile(path.join(root,"resource","scores.json")));
 const labels=JSON.parse(labelsFile);const keys=["accuracy","completeness","fluency","prosodic","total"];
-const entries=[...mapping.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(0,Number(lim)||mapping.size);
+const bySpeaker=new Map();
+for(const pair of [...mapping.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){if(!bySpeaker.has(pair[1]))bySpeaker.set(pair[1],[]);bySpeaker.get(pair[1]).push(pair);}
+const speakerOrder=[...bySpeaker.keys()].sort((a,b)=>hash("pilot-v1:"+a).localeCompare(hash("pilot-v1:"+b)));
+const entries=[];let depth=0;const limit=Number(lim)||mapping.size;
+while(entries.length<Math.min(limit,mapping.size)){for(const s of speakerOrder){const pair=bySpeaker.get(s)[depth];if(pair&&entries.length<limit)entries.push(pair);}depth++;}
 const ort=await import(pathToFileURL(path.join(out,"node_modules","onnxruntime-node","dist","index.js")).href);
 const session=await ort.InferenceSession.create(model,{executionProviders:["cpu"],intraOpNumThreads:2,graphOptimizationLevel:"all"});
 const dest=path.join(out,split+"-"+lim+".jsonl");
