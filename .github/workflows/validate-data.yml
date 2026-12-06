@@ -15,3 +15,10 @@ jobs:
       - run: node --check assets/app.js
 
       - run: node scripts/test-learning.mjs
+
+      - run: node scripts/test-pronunciation-evidence.mjs
+      - run: node --check assets/pronunciation-evidence.mjs
+
+      - run: node scripts/test-pronunciation-benchmark.mjs
+      - run: node --check scripts/extract-pronunciation-benchmark.mjs
+      - run: python3 -m py_compile scripts/evaluate-pronunciation-benchmark.py
