@@ -11,6 +11,7 @@ import {
   prepareAudio,
   buildAssessment
 } from "./pronunciation-core.mjs";
+import {buildAcousticEvidence} from "./pronunciation-evidence.mjs?v=1";
 
 const CACHE_NAME = "expression-pronunciation-v2";
 const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
@@ -297,7 +298,7 @@ class HubertCtcAcousticEngine {
         HUBERT_BLANK_ID,
         logits.dims[2]
       );
-      return { tokens, inferenceMs, frames: logits.dims[1] };
+      return { tokens, inferenceMs, frames: logits.dims[1], logits: Float32Array.from(logits.data) };
     } finally {
       tensor.dispose?.();
       for (const v of Object.values(output || {})) v.dispose?.();
@@ -384,7 +385,7 @@ self.onmessage = async ({ data }) => {
 
     // 4. Run acoustic CTC inference.
     emit({ type: "status", stage: "infer", message: "録音から音素を推定中…" });
-    const { tokens, inferenceMs, frames } = await acoustic.recognize(audioMeta.samples);
+    const { tokens, inferenceMs, frames, logits } = await acoustic.recognize(audioMeta.samples);
     if (!tokens.length) {
       throw new RecoverableError("英語の発話を検出できませんでした。静かな環境ではっきり発音して再度お試しください。");
     }
@@ -422,7 +423,11 @@ self.onmessage = async ({ data }) => {
       }
     });
 
-    emit({ type: "result", ...assessment });
+    // Keep existing learner feedback usable if experimental features fail.
+    let evidence;
+    try { evidence = buildAcousticEvidence({logits,frames,details:assessment.details,samples:data.samples}); }
+    catch { evidence = {schemaVersion:1,status:"unavailable"}; }
+    emit({ type: "result", ...assessment, evidence });
   } catch (err) {
     const recoverable = !!err?.recoverable;
     emit({
