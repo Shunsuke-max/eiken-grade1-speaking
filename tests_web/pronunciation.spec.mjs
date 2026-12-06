@@ -268,7 +268,7 @@ test("microphone denial shows actionable error without breaking page", async ({ 
   await page.goto(url);
   await expect(page.locator("#total")).toHaveText("108");
 
-  await page.locator(".pronunciation-button").first().click();
+  await page.locator(".card .pronunciation-button").first().click();
   const dialog = page.locator("dialog.pronunciation-dialog");
   await dialog.locator("[data-action=record]").click();
   await expect(dialog.locator(".pronunciation-status")).toContainText("マイクの使用が許可されませんでした");
@@ -281,7 +281,7 @@ test("network error terminates failed worker and recovers cleanly on retry", asy
   await page.goto(url);
   await expect(page.locator("#total")).toHaveText("108");
 
-  await page.locator(".pronunciation-button").first().click();
+  await page.locator(".card .pronunciation-button").first().click();
   const dialog = page.locator("dialog.pronunciation-dialog");
   await dialog.locator("[data-action=record]").click();
   await dialog.locator("[data-action=stop]").click();
@@ -304,7 +304,7 @@ test("closing dialog during recording or analysis releases mic and terminates in
   await page.goto(url);
   await expect(page.locator("#total")).toHaveText("108");
 
-  await page.locator(".pronunciation-button").first().click();
+  await page.locator(".card .pronunciation-button").first().click();
   const dialog = page.locator("dialog.pronunciation-dialog");
 
   // Start recording then close immediately -> mic must be stopped
@@ -315,7 +315,7 @@ test("closing dialog during recording or analysis releases mic and terminates in
   expect(await page.evaluate(() => window.__pronTest.micStopped)).toBe(1);
 
   // Reopen, record, start hanging analysis, then close -> in-flight worker must terminate
-  await page.locator(".pronunciation-button").first().click();
+  await page.locator(".card .pronunciation-button").first().click();
   await dialog.locator("[data-action=record]").click();
   await dialog.locator("[data-action=stop]").click();
   await expect(dialog.locator("[data-action=analyze]")).toBeEnabled();

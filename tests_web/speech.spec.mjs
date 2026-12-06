@@ -12,7 +12,7 @@ async function fakeSpeech(page){
 }
 test("speech controls and practice do not reveal the answer",async({page})=>{
  await fakeSpeech(page);await page.goto(url);
- const phrase=page.locator('[data-kind="phrase"]').first();
+ const phrase=page.locator('.card [data-kind="phrase"]').first();
  await expect(phrase).toBeEnabled();
  await page.locator("#speech-voice").selectOption("uk");
  await page.locator("#speech-rate").selectOption("0.75");
@@ -51,7 +51,7 @@ test("no speech API preserves text learning",async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window,"speechSynthesis",{value:undefined,configurable:true}));
  await page.goto(url);
  await expect(page.locator("#speech-status")).toContainText("対応していません");
- await expect(page.locator('[data-kind="phrase"]').first()).toBeDisabled();
+ await expect(page.locator('.card [data-kind="phrase"]').first()).toBeDisabled();
  await page.locator("#random").click();
  await expect(page.locator("#practice")).toBeVisible();
  await page.locator("#reveal").click();
