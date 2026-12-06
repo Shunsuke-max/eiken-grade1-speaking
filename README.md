@@ -110,3 +110,10 @@ Kokoro音声では、メモリ → IndexedDB → 同一オリジンの shared-au
 テスト: `node scripts/test-pronunciation.mjs`、`npx playwright test lab/demo.spec.mjs tests_web/speech.spec.mjs tests_web/pronunciation.spec.mjs --workers=1`。
 モデル: https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx
 辞書: https://github.com/words/cmu-pronouncing-dictionary
+
+
+## Daily practice（学習体験 v1）
+
+選択中のコレクションの復習期限・復習予定・未学習の件数を表示。検索条件に依存しないセッションで期限順の復習と最大5件の新規表現を練習します。自己評価は4段階で、もう一度=10分、難しかった=最低1日（前回間隔×1.2）、言えた=最低1日（×2）、余裕で言えた=最低4日（×2.8）。最大90日。FSRSではなく未較正のルールベース方式で、表示は自己評価による復習予定であり客観的習得度ではありません。旧自己評価を期限到来の記録として移行し、過去の日付・回数は推定しません。新しい記録は expression-learning-v1 に保存し、旧キーも維持。ブラウザ間同期・履歴分析・音声保存は未対応です。既存比較グループを表示し、各表現のニュアンス・音声・練習にアクセスできます。
+
+検証: `node scripts/test-learning.mjs`、`node --check assets/app.js`。音声・モバイルは既存ブラウザテストと実機確認が必要です。
