@@ -10,3 +10,16 @@ YIN（CMNDF・閾値付き）で元録音の音高を推定し、有声候補の
 4. 軽量回帰/木モデルから始め、特徴量が整った後GOPT型モデルを比較。Kokoro比較はシャドーイング補助として別途検証。実機速度とメモリも計測する。
 
 参考: https://www.isca-archive.org/interspeech_2024/cao24b_interspeech.html ; https://pubmed.ncbi.nlm.nih.gov/12002874/ ; https://aclanthology.org/2026.bea-1.3/
+
+## v0.2: Local SpeechOcean762 utterance benchmark
+
+Corpus: https://www.openslr.org/101/ (Zhang et al., Interspeech 2021), original train/test metadata and scores.json. Keep all audio, scores, extracted features, and results outside this repository. The initial comparison uses sentence-level scores (stored 0–10, including completeness); confirm the corpus revision before running. No use of reference phones derived from human ratings. The official test partition is not used for model selection. Speaker-hash 20% validation split within official training. Compare mean, uncalibrated agreement, ridge baseline, ridge+GOP, ridge+all, fixed histogram gradient boosting. Training-only imputation/scaling; same eligible cohort across models, report missingness and coverage; all labels and raw features stay local. Test correlations undefined for constant predictions. No optimization on test. Report native CPU inference as distinct from browser WASM and check parity before exporting a learned model. This is not a GOPT reproduction.
+
+Set up a directory OUT outside both corpus and repo, and download the exact pinned model and dictionary listed in assets/pronunciation-worker.mjs into a separate local assets directory. Verify their licenses and hashes. Install onnxruntime-node@1.22.0 inside OUT (npm install --prefix "$OUT" onnxruntime-node@1.22.0). Python: numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 in a private environment. Use a local PCM16 mono 16kHz corpus with original relative wav.scp paths, no shell commands. Extractor fails closed for missing labels, mismatched text, invalid split, and records audio-level abstentions. First run a train-only smoke test:
+
+```sh
+node scripts/extract-pronunciation-benchmark.mjs "$CORPUS" "$MODEL" "$DICT" "$OUT" train 50
+node scripts/evaluate-pronunciation-benchmark.py --train "$OUT/train-50.jsonl" --output "$OUT/pilot.json"
+````
+
+For a representative validation, use train 0 (all 2,500), choose the model on validation only. Freeze the protocol before extracting test 0. For final evaluation, add --final-test "$OUT/test-0.jsonl" and choose a new --output path. Outputs are exclusive-create; remove incomplete files manually only after inspecting them, or use a new private output folder. Full runs are compute-intensive. The extractor and experiment were added but actual corpus ingestion and training have not been run. Word/phone label mapping, speaker-bootstrap intervals, cross-L1 generalization and browser parity remain future work.
