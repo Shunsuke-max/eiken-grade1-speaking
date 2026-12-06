@@ -20,6 +20,7 @@ test("speech controls and practice do not reveal the answer",async({page})=>{
  await fakeSpeech(page);await fakeKokoro(page);await page.goto(url);
  const phrase=page.locator('.card [data-kind="phrase"]').first();
  await expect(phrase).toBeEnabled();
+ await page.locator("#audio-preferences summary").click();
  await page.locator("#ai-voice").selectOption("bf_emma");
  await page.locator("#speech-rate").selectOption("0.75");
  const expected=await phrase.getAttribute("data-speech");
@@ -123,16 +124,17 @@ test("Kokoro default uses local worker, two voices, cancellation and cache witho
  expect(await page.evaluate(()=>window.__aiCalls.length)).toBe(0);
  const dialogue=page.locator('[data-kind="dialogue"]').first(),button=page.locator('[data-kind="example"]').first();
  await page.route("**/shared-audio/manifest.json",route=>route.fulfill({json:{schemaVersion:1,identityVersion:"kokoro-js@1.2.1/82m-v1.0/q8/wasm/pcm16/pause500/v1",codec:"mp3",entries:{}}}));
+ await page.locator("#audio-preferences summary").click();
  await page.locator("#ai-voice").selectOption("bf_emma");
  await page.locator("#ai-partner").selectOption("am_michael");
  await dialogue.click();
- await expect(page.locator("#speech-status")).toContainText("新規生成");
+ await expect(page.locator("#speech-status")).toHaveAttribute("data-source",/^新規生成/);
  const request=await page.evaluate(()=>window.__aiCalls[0]);
  expect(request.parts.map(x=>x.voice)).toEqual(["am_michael","bf_emma"]);
  expect(request.parts.map(x=>x.text).join("\n")).toBe(await dialogue.getAttribute("data-speech"));
  await dialogue.click();
  await dialogue.click();
- await expect(page.locator("#speech-status")).toContainText("キャッシュ");
+ await expect(page.locator("#speech-status")).toHaveAttribute("data-source",/キャッシュ/);
  expect(await page.evaluate(()=>window.__aiCalls.length)).toBe(1);
  await dialogue.click();
  await page.evaluate(()=>window.__aiDelay=true);
@@ -168,7 +170,7 @@ test("shared MP3 is verified, reused across reload and avoids loading the AI wor
  await page.route("**/shared-audio/manifest.json",route=>{manifestRequests++;return route.fulfill({json:{schemaVersion:1,identityVersion:version,codec:"mp3",entries:{[key]:{bytes:bytes.length,sha256:sha(bytes),duration:1}}}});});
  await page.route("**/shared-audio/clips/"+key+".mp3",route=>{clipRequests++;return route.fulfill({contentType:"audio/mpeg",body:bytes});});
  await button.click();
- await expect(page.locator("#speech-status")).toContainText("共有キャッシュ");
+ await expect(page.locator("#speech-status")).toHaveAttribute("data-source","共有キャッシュ");
  expect(await page.evaluate(()=>window.__workerCount)).toBe(0);
  expect(clipRequests).toBe(1);
  await expect.poll(()=>page.evaluate(async()=>await new Promise(resolve=>{
@@ -178,7 +180,7 @@ test("shared MP3 is verified, reused across reload and avoids loading the AI wor
  }))).toBe(1);
  await page.reload();await expect(page.locator("#total")).toHaveText("108");
  await button.click();
- await expect(page.locator("#speech-status")).toContainText("保存済み音声");
+ await expect(page.locator("#speech-status")).toHaveAttribute("data-source","保存済み音声");
  expect(await page.evaluate(()=>window.__workerCount)).toBe(0);
  expect(manifestRequests).toBe(1);expect(clipRequests).toBe(1);
 });
@@ -198,7 +200,7 @@ test("corrupt shared clip falls back to device generation",async({page})=>{
  await page.route("**/shared-audio/manifest.json",route=>route.fulfill({json:{schemaVersion:1,identityVersion:version,codec:"mp3",entries:{[key]:{bytes:256,sha256:"0".repeat(64),duration:1}}}}));
  await page.route("**/shared-audio/clips/"+key+".mp3",route=>route.fulfill({contentType:"audio/mpeg",body:Buffer.alloc(256,123)}));
  await button.click();
- await expect(page.locator("#speech-status")).toContainText("新規生成");
+ await expect(page.locator("#speech-status")).toHaveAttribute("data-source",/^新規生成/);
  expect(await page.evaluate(()=>window.__workerCount)).toBe(1);
 });
 
@@ -207,6 +209,7 @@ test("Kokoro voice and speed settings persist and no standard voice option remai
  await expect(page.locator("#total")).toHaveText("108");
  await expect(page.locator("#speech-engine")).toHaveCount(0);
  await expect(page.locator("#speech-voice")).toHaveCount(0);
+ await page.locator("#audio-preferences summary").click();
  await page.locator("#ai-voice").selectOption("bf_emma");
  await page.locator("#ai-partner").selectOption("bm_fable");
  await page.locator("#speech-rate").selectOption("0.85");
@@ -215,3 +218,5 @@ test("Kokoro voice and speed settings persist and no standard voice option remai
  await expect(page.locator("#ai-partner")).toHaveValue("bm_fable");
  await expect(page.locator("#speech-rate")).toHaveValue("0.85");
 });
+
+test("audio preferences start collapsed; essential settings remain accessible",async({page})=>{await page.goto(url);await expect(page.locator("#total")).toHaveText("108");await expect(page.locator("#audio-preferences")).not.toHaveAttribute("open","");await expect(page.locator("#ai-voice")).toBeHidden();await page.locator("#audio-preferences summary").click();await expect(page.locator("#ai-voice")).toBeVisible();await expect(page.locator("#speech-rate")).toBeVisible();});

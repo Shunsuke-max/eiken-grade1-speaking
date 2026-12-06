@@ -18,16 +18,16 @@ self.onmessage=async({data:m})=>{
   if(!Array.isArray(m.parts)||m.parts.length<1||m.parts.length>2||m.parts.some(p=>typeof p.text!=="string"||!p.text.trim()||p.text.length>2000||!VOICES.has(p.voice)))throw Error("Invalid request");
   const loadStarted=performance.now(),cold=!model;
   if(!model){
-   post("progress",{message:"AI音声モデルを読み込み中（初回はダウンロード）"});
+   post("progress",{message:"音声を準備中（初回は100MB以上の通信が必要な場合があります）"});
    const {KokoroTTS}=await import(LIB);
    model=await KokoroTTS.from_pretrained(MODEL,{dtype:"q8",device:"wasm",progress_callback:p=>{
-    if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{message:"モデルファイルを取得中 "+Math.round(p.progress)+"%"});
+    if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{message:"ダウンロード中 "+Math.round(p.progress)+"%"});
    }});
   }
   const loadMs=cold?performance.now()-loadStarted:0;
   const started=performance.now(), chunks=[];let rate=0;
   for(const p of m.parts){
-   post("progress",{message:"AI音声を生成中…"});
+   post("progress",{message:"音声を生成中…"});
    const audio=await model.generate(p.text,{voice:p.voice,speed:1});
    const samples=audio.audio,sr=audio.sampling_rate;
    if(!(samples instanceof Float32Array)||!samples.length||!Number.isInteger(sr)||sr<8000||sr>48000||samples.length>sr*180||(rate&&rate!==sr))throw Error("Invalid audio output");
@@ -36,6 +36,6 @@ self.onmessage=async({data:m})=>{
   const joined=new Float32Array(chunks.reduce((n,c)=>n+c.length,0));let offset=0;
   for(const c of chunks){joined.set(c,offset);offset+=c.length;}
   post("result",{blob:wav(joined,rate),duration:joined.length/rate,elapsed:performance.now()-started,loadMs,cold,backend:"wasm",dtype:"q8"});
- }catch(e){console.error("Kokoro inference failed",e?.name,e?.message);post("error",{message:"AI音声の読み込みまたは生成に失敗しました。標準音声に切り替えられます。"});model=null;}
+ }catch(e){console.error("Kokoro inference failed",e?.name,e?.message);post("error",{message:"音声の生成に失敗しました。再試行してください。"});model=null;}
  finally{busy=false;}
 };

@@ -18,7 +18,7 @@
     '<div class="pronunciation-target-box">',
       '<p class="pronunciation-target"></p>',
     '</div>',
-    '<p class="pronunciation-intro">米国英語の辞書音素と比較します。初回分析時に音素認識モデル（約116MB）と発音辞書をブラウザ内へ取得し、2回目以降はキャッシュを再利用します。録音音声は端末内で処理し、外部サーバーへ送信しません。</p>',
+    '<p class="pronunciation-intro">録音は端末内で処理されます。初回分析時は約116MB以上の通信が必要です。</p>',
     '<div class="pronunciation-actions">',
       '<button type="button" class="speech-button pronunciation-sample-btn" data-speech="" data-kind="example" aria-pressed="false">' + PLAY_ICON + '<span class="play-label">お手本を聴く</span><span class="stop-label" aria-hidden="true">停止</span></button>',
       '<button type="button" class="pronunciation-primary" data-action="record">録音開始</button>',
@@ -40,7 +40,7 @@
       '<progress class="pronunciation-progress" max="100" value="0" hidden></progress>',
     '</div>',
     '<div class="pronunciation-results" aria-live="polite"></div>',
-    '<p class="pronunciation-note">AIの音素推定と辞書との一致度は参考値です。発音能力の採点ではなく、方言・連結・弱化・マイク環境・認識誤りでも差が出ます。気になる単語はお手本と自分の録音を聞き比べて確認してください。</p>',
+    '<p class="pronunciation-note">米国英語の辞書音素との一致度は参考値です。発音能力の採点ではありません。方言や認識誤りでも差が出ます。</p>',
     '<div class="pronunciation-footer">',
       '<button type="button" class="pronunciation-secondary" data-action="clear-cache">モデルキャッシュを削除</button>',
       '<button type="button" data-action="close">閉じる</button>',
@@ -295,7 +295,7 @@
     sampleButton.dataset.speech = clean;
     audioStatusEl.textContent = "";
     audioStatusEl.hidden = true;
-    setStatus("お手本を聴いてから「録音開始」を押してください。");
+    setStatus("");
     dialog.showModal();
     window.ExpressionAudio?.sync(dialog);
     recordButton.focus();
@@ -403,7 +403,7 @@
         player.src = blobUrl;
         playerWrap.hidden = false;
         setPhase("idle");
-        setStatus("録音完了。再生して確認するか、「音素を分析」を押してください。");
+        setStatus("録音完了");
         analyzeButton.focus();
       };
 
@@ -411,7 +411,7 @@
       recTimeEl.textContent = "00:00 / 00:29";
       recorder.start(250);
       setPhase("recording");
-      setStatus("録音中… 話し終えたら「録音停止」を押してください（最大29秒）。");
+      setStatus("録音中…（最大29秒）");
       startMeter(stream);
       tickTimer = setInterval(() => {
         if (id !== epoch || phase !== "recording") return;
@@ -660,7 +660,7 @@
     player.pause();
     setPhase("analyzing");
     setProgress(-1);
-    setStatus("録音を16kHzモノラル音声へ変換中…");
+    setStatus("分析準備中…");
     resultsEl.replaceChildren();
 
     const fail = (message, recoverable = false) => {
@@ -697,10 +697,7 @@
           analysisTimer = null;
           renderResults(data);
           setPhase("idle");
-          const suffix = data.timings?.inferenceMs
-            ? `（推論 ${(data.timings.inferenceMs / 1000).toFixed(2)}秒）`
-            : "";
-          setStatus("分析が完了しました。" + suffix);
+          setStatus("分析完了");
           scheduleIdleDispose();
         }
       };
