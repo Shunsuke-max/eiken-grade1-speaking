@@ -10,21 +10,27 @@ async function fakeSpeech(page){
   window.__speech={records,end(){const u=current;current=null;u?.onend?.();},active:()=>!!current};
  });
 }
+async function fakeKokoro(page){
+ await page.route("**/assets/kokoro.js*",route=>route.fulfill({contentType:"application/javascript",body:`
+  window.__speech={records:[],current:null,end(){const c=this.current;this.current=null;c?.end("AI音声の再生が終了しました。");},active(){return !!this.current;}};
+  window.ExpressionKokoro={supported:true,stop(){window.__speech.current=null;},clear:async()=>true,play(parts,rate,callbacks){window.__speech.records.push({parts,rate});window.__speech.current=callbacks;callbacks.progress("AI音声を再生中（テスト）");}};
+ `}));
+}
 test("speech controls and practice do not reveal the answer",async({page})=>{
- await fakeSpeech(page);await page.goto(url);
+ await fakeSpeech(page);await fakeKokoro(page);await page.goto(url);
  const phrase=page.locator('.card [data-kind="phrase"]').first();
  await expect(phrase).toBeEnabled();
- await page.locator("#speech-voice").selectOption("uk");
+ await page.locator("#ai-voice").selectOption("bf_emma");
  await page.locator("#speech-rate").selectOption("0.75");
  const expected=await phrase.getAttribute("data-speech");
  await phrase.click();
- expect(await page.evaluate(()=>window.__speech.records.at(-1))).toEqual({text:expected,rate:0.75,lang:"en-GB",voice:"uk"});
+ expect(await page.evaluate(()=>window.__speech.records.at(-1))).toEqual({parts:[{text:expected,voice:"bf_emma"}],rate:0.75});
  await expect(phrase).toHaveAttribute("aria-pressed","true");
  await phrase.click();
  await expect(phrase).toHaveAttribute("aria-pressed","false");
  const dialog=page.locator('[data-kind="dialogue"]').first();
  await dialog.click();
- expect(await page.evaluate(()=>window.__speech.records.at(-1).text)).toBe((await dialog.getAttribute("data-speech")).trim());
+ expect(await page.evaluate(()=>window.__speech.records.at(-1).parts.map(p=>p.text).join("\n"))).toBe((await dialog.getAttribute("data-speech")).trim());
  await page.evaluate(()=>window.__speech.end());
  await expect(dialog).toHaveAttribute("aria-pressed","false");
  await page.locator(".card").first().getByRole("button",{name:"この表現を練習"}).click();
@@ -32,11 +38,11 @@ test("speech controls and practice do not reveal the answer",async({page})=>{
  const partner=page.locator("#partner-speech");
  await expect(partner).toBeVisible();
  await partner.click();
- expect(await page.evaluate(()=>window.__speech.records.at(-1).text)).toBe((await partner.getAttribute("data-speech")).trim());
+ expect(await page.evaluate(()=>window.__speech.records.at(-1).parts.map(p=>p.text).join("\n"))).toBe((await partner.getAttribute("data-speech")).trim());
  await expect(page.locator("#answer")).toBeHidden();
  await page.locator("#reveal").click();
  await page.locator('[data-kind="practice-answer"]').click();
- expect(await page.evaluate(()=>window.__speech.records.at(-1).text)).toBe(await page.locator("#answer .english").textContent());
+ expect(await page.evaluate(()=>window.__speech.records.at(-1).parts.map(p=>p.text).join("\n"))).toBe(await page.locator("#answer .english").textContent());
  await page.locator("#next").click();
  expect(await page.evaluate(()=>window.__speech.active())).toBe(false);
  await expect(page.locator("#answer")).toBeHidden();
@@ -47,8 +53,8 @@ test("speech controls and practice do not reveal the answer",async({page})=>{
  await page.locator("#speech-stop").click();
  expect(await page.evaluate(()=>window.__speech.active())).toBe(false);
 });
-test("no speech API preserves text learning",async({page})=>{
- await page.addInitScript(()=>Object.defineProperty(window,"speechSynthesis",{value:undefined,configurable:true}));
+test("unsupported Kokoro preserves text learning",async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(window,"Worker",{value:undefined,configurable:true}));
  await page.goto(url);
  await expect(page.locator("#speech-status")).toContainText("対応していません");
  await expect(page.locator('.card [data-kind="phrase"]').first()).toBeDisabled();
@@ -59,7 +65,7 @@ test("no speech API preserves text learning",async({page})=>{
 });
 
 test("every example has a visible, dedicated primary play action on desktop and mobile",async({page})=>{
- await fakeSpeech(page);await page.goto(url);
+ await fakeSpeech(page);await fakeKokoro(page);await page.goto(url);
  await expect(page.locator("#total")).toHaveText("108");
  for(const collection of ["conversation","eiken"]){
   await page.locator("#"+collection).click();
@@ -77,16 +83,16 @@ test("every example has a visible, dedicated primary play action on desktop and 
    expect(box.height).toBeGreaterThanOrEqual(44);
    await button.click();
    await expect(button.locator(".stop-label")).toBeVisible();
-   await expect(first.locator(".example-feedback")).toHaveText("読み上げ中…");
+   await expect(first.locator(".example-feedback")).toHaveText("AI音声を再生中（テスト）");
    await page.evaluate(()=>window.__speech.end());
    await expect(button.locator(".play-label")).toBeVisible();
-   await expect(first.locator(".example-feedback")).toHaveText("読み上げが終了しました。");
+   await expect(first.locator(".example-feedback")).toHaveText("AI音声の再生が終了しました。");
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   }
  }
 });
 
-test("optional AI engine uses local worker, two voices, cancellation and cache",async({page})=>{
+test("Kokoro default uses local worker, two voices, cancellation and cache without browser fallback",async({page})=>{
  await fakeSpeech(page);
  await page.addInitScript(()=>{
   window.__aiCalls=[];window.__terminated=0;window.__aiFail=false;window.__aiDelay=false;
@@ -113,10 +119,10 @@ test("optional AI engine uses local worker, two voices, cancellation and cache",
  });
  await page.goto(url);
  await expect(page.locator("#total")).toHaveText("108");
- await expect(page.locator("#speech-engine")).toHaveValue("browser");
+ await expect(page.locator("#speech-engine")).toHaveCount(0);
  expect(await page.evaluate(()=>window.__aiCalls.length)).toBe(0);
  const dialogue=page.locator('[data-kind="dialogue"]').first(),button=page.locator('[data-kind="example"]').first();
- await page.locator("#speech-engine").selectOption("ai");
+ await page.route("**/shared-audio/manifest.json",route=>route.fulfill({json:{schemaVersion:1,identityVersion:"kokoro-js@1.2.1/82m-v1.0/q8/wasm/pcm16/pause500/v1",codec:"mp3",entries:{}}}));
  await page.locator("#ai-voice").selectOption("bf_emma");
  await page.locator("#ai-partner").selectOption("am_michael");
  await dialogue.click();
@@ -135,10 +141,10 @@ test("optional AI engine uses local worker, two voices, cancellation and cache",
  await button.click();
  expect(await page.evaluate(()=>window.__terminated)).toBeGreaterThan(0);
  await page.evaluate(()=>{window.__aiDelay=false;window.__aiFail=true;});
- await page.locator("#speech-engine").selectOption("auto");
  await button.click();
- await expect(page.locator("#speech-status")).toContainText("標準音声で読み上げ中");
- await button.click();
+ await expect(page.locator("#speech-status")).toContainText("生成に失敗");
+ await expect(button).toHaveAttribute("aria-pressed","false");
+ expect(await page.evaluate(()=>window.__speech.records.length)).toBe(0);
  await page.locator("#ai-clear").click();
  await expect(page.locator("#speech-status")).toContainText("削除しました");
 });
@@ -161,7 +167,7 @@ test("shared MP3 is verified, reused across reload and avoids loading the AI wor
  const bytes=Buffer.alloc(256,123);let manifestRequests=0,clipRequests=0;
  await page.route("**/shared-audio/manifest.json",route=>{manifestRequests++;return route.fulfill({json:{schemaVersion:1,identityVersion:version,codec:"mp3",entries:{[key]:{bytes:bytes.length,sha256:sha(bytes),duration:1}}}});});
  await page.route("**/shared-audio/clips/"+key+".mp3",route=>{clipRequests++;return route.fulfill({contentType:"audio/mpeg",body:bytes});});
- await page.locator("#speech-engine").selectOption("ai");await button.click();
+ await button.click();
  await expect(page.locator("#speech-status")).toContainText("共有キャッシュ");
  expect(await page.evaluate(()=>window.__workerCount)).toBe(0);
  expect(clipRequests).toBe(1);
@@ -171,7 +177,7 @@ test("shared MP3 is verified, reused across reload and avoids loading the AI wor
   req.onsuccess=()=>{const db=req.result;const count=db.transaction("clips").objectStore("clips").count();count.onsuccess=()=>{resolve(count.result);db.close();};count.onerror=()=>{resolve(0);db.close();};};
  }))).toBe(1);
  await page.reload();await expect(page.locator("#total")).toHaveText("108");
- await page.locator("#speech-engine").selectOption("ai");await button.click();
+ await button.click();
  await expect(page.locator("#speech-status")).toContainText("保存済み音声");
  expect(await page.evaluate(()=>window.__workerCount)).toBe(0);
  expect(manifestRequests).toBe(1);expect(clipRequests).toBe(1);
@@ -191,7 +197,21 @@ test("corrupt shared clip falls back to device generation",async({page})=>{
  const key=createHash("sha256").update(JSON.stringify([version,[{text,voice:"af_heart"}]])).digest("hex");
  await page.route("**/shared-audio/manifest.json",route=>route.fulfill({json:{schemaVersion:1,identityVersion:version,codec:"mp3",entries:{[key]:{bytes:256,sha256:"0".repeat(64),duration:1}}}}));
  await page.route("**/shared-audio/clips/"+key+".mp3",route=>route.fulfill({contentType:"audio/mpeg",body:Buffer.alloc(256,123)}));
- await page.locator("#speech-engine").selectOption("ai");await button.click();
+ await button.click();
  await expect(page.locator("#speech-status")).toContainText("新規生成");
  expect(await page.evaluate(()=>window.__workerCount)).toBe(1);
+});
+
+test("Kokoro voice and speed settings persist and no standard voice option remains",async({page})=>{
+ await page.goto(url);
+ await expect(page.locator("#total")).toHaveText("108");
+ await expect(page.locator("#speech-engine")).toHaveCount(0);
+ await expect(page.locator("#speech-voice")).toHaveCount(0);
+ await page.locator("#ai-voice").selectOption("bf_emma");
+ await page.locator("#ai-partner").selectOption("bm_fable");
+ await page.locator("#speech-rate").selectOption("0.85");
+ await page.reload();
+ await expect(page.locator("#ai-voice")).toHaveValue("bf_emma");
+ await expect(page.locator("#ai-partner")).toHaveValue("bm_fable");
+ await expect(page.locator("#speech-rate")).toHaveValue("0.85");
 });

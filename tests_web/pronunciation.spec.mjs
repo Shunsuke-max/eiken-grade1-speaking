@@ -3,6 +3,9 @@ import { test, expect } from "@playwright/test";
 const url = "http://127.0.0.1:8765/";
 
 async function installPronunciationMocks(page, options = {}) {
+  await page.route("**/assets/kokoro.js*",route=>route.fulfill({contentType:"application/javascript",body:`
+    window.ExpressionKokoro={supported:true,stop(){window.__pronTest.kokoroCallbacks=null;},clear:async()=>true,play(parts,rate,callbacks){window.__pronTest.speechRecords.push({text:parts.map(p=>p.text).join("\\n"),rate,voice:parts[0].voice});window.__pronTest.kokoroCallbacks=callbacks;callbacks.progress("AI音声を再生中（テスト）");}};
+  `}));
   await page.addInitScript(opts => {
     // Mock SpeechSynthesis for sample audio playback
     const speechRecords = [];
@@ -43,9 +46,9 @@ async function installPronunciationMocks(page, options = {}) {
       workerCalls: [],
       nextWorkerMode: opts.initialWorkerMode || "ok",
       endSpeech() {
-        const u = currentUtterance;
-        currentUtterance = null;
-        u?.onend?.();
+        const callbacks=this.kokoroCallbacks;
+        this.kokoroCallbacks=null;
+        callbacks?.end("AI音声の再生が終了しました。");
       }
     };
 
@@ -214,6 +217,7 @@ test("pronunciation practice flow: sample audio, record, stop, analyze, tips, wa
   await sampleBtn.click();
   await expect(sampleBtn).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => window.__pronTest.speechRecords.at(-1)?.text)).toBe(targetText);
+  expect(await page.evaluate(() => window.__pronTest.speechRecords.at(-1)?.voice)).toBe("af_heart");
   await page.evaluate(() => window.__pronTest.endSpeech());
   await expect(sampleBtn).toHaveAttribute("aria-pressed", "false");
 
