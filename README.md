@@ -115,3 +115,16 @@ Kokoro音声では、メモリ → IndexedDB → 同一オリジンの shared-au
 学習画面では操作に必要な短い文言を優先し、音声設定は初期状態で折りたたむ。音声の再生経路・RTFは再生状態の data-source 属性で確認可能。初回通信量、録音の端末内処理、音素一致度の限界は利用者向けに保持する。
 
 UX: 学習ホームを検索より先に表示し、表現一覧の検索は一覧の直前に配置。応答例の確認、自己評価、次へを順に提示し、セッション終了時に開始操作へフォーカスを戻す。出題の日本語は選ばれた例文に対応させる。検索ゼロ件時は条件をリセットできる。モバイルでは検索を固定せず、ボタンを44px以上にする。
+
+
+## Speaking Lab（専門スピーチ）
+
+[公開ページ](https://shunsuke-max.github.io/eiken-grade1-speaking/speaking.html)はこの変更をmainへマージしてから利用できます。
+
+- Authentic English: 実在の研究者の公式音声・トランスクリプトへのリンクと、独自に執筆した練習原稿。逐語録・音声のダウンロードや転載はしない。区間の終点は手動停止。
+- Scientific English: 機械学習・AI創薬・世界モデルのオリジナルスピーチ。
+- `data/speaking.json` が教材の正本（schemaVersion 1、categories、lessons）。各lessonは固定ID、collection、category、title、subtitle、script（段落）、ja（日本語要点）、keywords、cloze（原稿内の完全一致部分）、expressions（en/ja/example）、questions。Authenticのみsource（speaker/title/date/videoId/transcript/start/end、秒単位）。
+- 全文・穴埋め・キーワード・完全暗唱、Kokoroによる合成音声、自己評価と既存の復習スケジューラを利用する。復習記録は別キーでlocalStorageに保存。録音は最大180秒を目安とし、ブラウザ内で再生・ダウンロード・破棄できる。端末やブラウザによって録音形式が異なる。別タブに切り替えた場合は録音を停止する。ブラウザが停止状態になった場合はタイマーが遅延し得る。マイク音声はアップロード・自動保存しない。発音・流暢さの自動採点や録音からのWPM推定は未実装。
+- 公開教材は独自作例であり、原典の話者の発言・見解そのものではない。既存の非公開原文収集・Goldレビュー工程とは独立し、既存コレクションは変更しない。
+
+検証: `node scripts/test-speaking.mjs`（既存のtest-learningからも実行）。既存Playwrightのlearning.spec.mjsに画面・録音拒否・ローカル録音ライフサイクル（モック）のテストを追加。実マイク・長文Kokoroは別途端末確認が必要。

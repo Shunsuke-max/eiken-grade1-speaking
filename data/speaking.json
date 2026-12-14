@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "biology",
+      "label": "AI創薬・構造生物学"
+    },
+    {
+      "id": "world-models",
+      "label": "世界モデル"
+    },
+    {
+      "id": "machine-learning",
+      "label": "機械学習"
+    },
+    {
+      "id": "research",
+      "label": "研究方法"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "a001",
+      "collection": "authentic",
+      "category": "biology",
+      "title": "From AlphaFold to a Virtual Cell",
+      "subtitle": "静的構造から細胞動態へ",
+      "source": {
+        "speaker": "Demis Hassabis",
+        "title": "Lex Fridman Podcast #475",
+        "date": "2025-07-23",
+        "videoId": "-HzgcbRXUK8",
+        "transcript": "https://lexfridman.com/demis-hassabis-2-transcript/",
+        "start": 2629,
+        "end": 2671
+      },
+      "script": [
+        "I think the way to look at AlphaFold is that it gives us a starting point rather than a complete picture of what's going on inside a cell.",
+        "A protein isn't just sitting there in a single conformation. It can move between different states, and the relative populations of those states can depend on what else is present in the system.",
+        "So if you're interested in biological function, what you really want to know is how those changes affect the way proteins interact with one another.",
+        "Now, the question is how much of that detail you actually need to capture. You probably don't need to simulate every atom in a cell to make useful predictions about a particular pathway.",
+        "But you do need some way of representing the relevant states and how the system moves between them. The next challenge is figuring out how to scale that up to an entire network of interacting molecules."
+      ],
+      "ja": "AlphaFoldは細胞内部の全体像ではなく出発点。タンパク質の構造状態やその存在比は環境によって変化し得る。機能の予測には、目的に応じた状態・状態遷移・分子間相互作用の表現が必要になる。",
+      "keywords": [
+        "static structure",
+        "conformational states",
+        "molecular interactions",
+        "level of detail",
+        "scale up"
+      ],
+      "cloze": [
+        "a starting point",
+        "relative populations",
+        "what you really want to know",
+        "how much of that detail",
+        "scale that up"
+      ],
+      "expressions": [
+        {
+          "en": "a starting point rather than a complete picture",
+          "ja": "全体像というより出発点",
+          "example": "A high-confidence structure is a starting point rather than a complete picture of protein function."
+        },
+        {
+          "en": "what you really want to know is ...",
+          "ja": "本当に知りたいのは～だ",
+          "example": "What you really want to know is whether that interaction is relevant in vivo."
+        },
+        {
+          "en": "scale that up to ...",
+          "ja": "それを～の規模へ拡張する",
+          "example": "Can we scale that up to a network of signaling pathways?"
+        }
+      ],
+      "questions": [
+        "Why isn't a static protein structure sufficient to explain biological function?",
+        "What would a useful virtual cell need to predict?"
+      ]
+    },
+    {
+      "id": "a002",
+      "collection": "authentic",
+      "category": "world-models",
+      "title": "Choosing the Right Level of Abstraction",
+      "subtitle": "世界モデルと階層的モデリング",
+      "source": {
+        "speaker": "Demis Hassabis",
+        "title": "Lex Fridman Podcast #475",
+        "date": "2025-07-23",
+        "videoId": "-HzgcbRXUK8",
+        "transcript": "https://lexfridman.com/demis-hassabis-2-transcript/",
+        "start": 2727,
+        "end": 2760
+      },
+      "script": [
+        "One of the hardest decisions in building a model of a biological system is deciding what to leave out.",
+        "If your goal is to understand a particular signaling pathway, you might not need an atom-by-atom description of everything that's happening. The relevant variables could be concentrations, conformational states, or the rates at which molecules interact.",
+        "The danger, of course, is that you throw away something that turns out to be essential for the behavior you're trying to explain.",
+        "So I'd start by being very clear about what the model is supposed to predict. Then I'd ask whether a more coarse-grained representation can retain enough information to make those predictions reliably.",
+        "What's appealing about a hierarchical approach is that you can potentially link models operating at different spatial and temporal scales. But you'd still have to demonstrate that information passes between those levels in a meaningful way."
+      ],
+      "ja": "何を省略するかはモデルの予測目的で決まる。粗視化によって重要な情報を失う危険があるため、異なる空間・時間スケールのモデルを接続する場合も、予測可能性を検証する必要がある。",
+      "keywords": [
+        "leave out",
+        "target prediction",
+        "coarse-graining",
+        "spatial and temporal scales",
+        "validation"
+      ],
+      "cloze": [
+        "what to leave out",
+        "turns out to be essential",
+        "being very clear",
+        "coarse-grained representation",
+        "passes between those levels"
+      ],
+      "expressions": [
+        {
+          "en": "what to leave out",
+          "ja": "何を省くべきか",
+          "example": "The difficulty is knowing what to leave out without losing predictive power."
+        },
+        {
+          "en": "turns out to be ...",
+          "ja": "結果的に～だと分かる",
+          "example": "A seemingly minor interaction may turn out to be essential."
+        },
+        {
+          "en": "at different spatial and temporal scales",
+          "ja": "異なる空間・時間スケールで",
+          "example": "We need to connect processes occurring at different spatial and temporal scales."
+        }
+      ],
+      "questions": [
+        "How would you choose the level of abstraction for a cellular world model?",
+        "What information could be lost through coarse-graining?"
+      ]
+    },
+    {
+      "id": "a003",
+      "collection": "authentic",
+      "category": "research",
+      "title": "Designing Experiments That Teach You Something",
+      "subtitle": "仮説を識別する実験設計",
+      "source": {
+        "speaker": "Demis Hassabis",
+        "title": "Lex Fridman Podcast #475",
+        "date": "2025-07-23",
+        "videoId": "-HzgcbRXUK8",
+        "transcript": "https://lexfridman.com/demis-hassabis-2-transcript/",
+        "start": 2444,
+        "end": 2477
+      },
+      "script": [
+        "One thing I try to keep in mind when thinking about an experiment is what I'm going to learn if it doesn't work out the way I expect.",
+        "Say you have two competing hypotheses about a molecular mechanism. If both hypotheses predict more or less the same experimental outcome, running that experiment probably isn't going to move things forward very much.",
+        "What you want instead is a perturbation that produces different predictions under the two hypotheses. That way, the result can help you narrow down the set of explanations that are still consistent with the evidence.",
+        "Of course, in practice, the measurements are noisy and there may be alternative explanations you haven't considered.",
+        "But I think it's worth being explicit about those possibilities before collecting the data. A negative result can be enormously valuable if you've designed the experiment so that it actually rules something out."
+      ],
+      "ja": "期待と異なる結果から何を学べるかを実験前に考える。競合仮説で予測が異なる摂動を選べば、結果が仮説の絞り込みに役立つ。ただし測定ノイズや未知の代替仮説にも注意が必要。",
+      "keywords": [
+        "competing hypotheses",
+        "distinct predictions",
+        "perturbation",
+        "alternative explanations",
+        "negative result"
+      ],
+      "cloze": [
+        "doesn't work out",
+        "two competing hypotheses",
+        "move things forward",
+        "narrow down",
+        "rules something out"
+      ],
+      "expressions": [
+        {
+          "en": "work out the way I expect",
+          "ja": "期待どおりに進む",
+          "example": "Even if the assay doesn't work out the way I expect, the controls should tell me something."
+        },
+        {
+          "en": "move things forward",
+          "ja": "物事を前進させる",
+          "example": "We need an experiment that will actually move things forward."
+        },
+        {
+          "en": "rule something out",
+          "ja": "可能性を除外する",
+          "example": "This result rules out one explanation, but not necessarily all of them."
+        }
+      ],
+      "questions": [
+        "How would you design an experiment to distinguish two competing mechanistic hypotheses?",
+        "When is a negative result genuinely informative?"
+      ]
+    },
+    {
+      "id": "a004",
+      "collection": "authentic",
+      "category": "research",
+      "title": "Turning an Ambitious Research Goal into Testable Steps",
+      "subtitle": "大きな構想を検証可能な段階に分解する",
+      "source": {
+        "speaker": "Demis Hassabis",
+        "title": "Lex Fridman Podcast #475",
+        "date": "2025-07-23",
+        "videoId": "-HzgcbRXUK8",
+        "transcript": "https://lexfridman.com/demis-hassabis-2-transcript/",
+        "start": 2531,
+        "end": 2593
+      },
+      "script": [
+        "I find it helpful to distinguish between the long-term vision of a research project and the questions you can realistically answer right now.",
+        "Suppose your ultimate goal is to build a model that can predict how a cell responds to a drug. That's an incredibly broad problem, so you need to work out what smaller pieces of it are worth tackling first.",
+        "You might start with a well-characterized pathway, specify a set of perturbations, and see whether the model can predict responses that weren't included in the training data.",
+        "Even if that doesn't get you all the way to a virtual cell, it gives you something concrete to evaluate and a better idea of where your approach breaks down.",
+        "The important thing is that each step should be scientifically useful in its own right, rather than only making sense in the context of some distant objective."
+      ],
+      "ja": "長期構想と直近に答えられる問いを分ける。仮想細胞を目指す場合も、まず既知の経路と未学習の摂動を対象に評価する。各段階がそれ自体で科学的な価値を持つことが重要。",
+      "keywords": [
+        "long-term vision",
+        "smaller pieces",
+        "unseen perturbations",
+        "concrete evaluation",
+        "independent value"
+      ],
+      "cloze": [
+        "long-term vision",
+        "worth tackling first",
+        "weren't included",
+        "all the way",
+        "where your approach breaks down"
+      ],
+      "expressions": [
+        {
+          "en": "work out what ...",
+          "ja": "何を～すべきか考え抜く",
+          "example": "We need to work out what data would make the hypothesis testable."
+        },
+        {
+          "en": "get you all the way to ...",
+          "ja": "～という最終地点まで到達させる",
+          "example": "A single benchmark won't get us all the way to a clinically useful model."
+        },
+        {
+          "en": "in its own right",
+          "ja": "それ自体として",
+          "example": "The intermediate model is useful in its own right."
+        }
+      ],
+      "questions": [
+        "What intermediate milestone would you set for a virtual cell project?",
+        "How would you know whether that milestone is worth pursuing?"
+      ]
+    },
+    {
+      "id": "s001",
+      "collection": "scientific",
+      "category": "machine-learning",
+      "title": "What Does It Really Mean for a Model to Generalize?",
+      "subtitle": "汎化と分布シフト",
+      "script": [
+        "I think one of the subtler challenges in machine learning is figuring out whether a model has learned a relationship that will hold up in a new setting or whether it's relying on shortcuts in the training data.",
+        "The distinction isn't always obvious. You can have a model that performs exceptionally well on a held-out test set, only to see its performance deteriorate when the underlying distribution changes.",
+        "That's particularly problematic in biology, where the samples we have access to are often far from representative of the systems we're ultimately interested in.",
+        "So the question isn't simply how well a model performs on a given benchmark. It's which aspects of the data-generating process the model has captured, and whether those relationships remain useful outside the training environment.",
+        "To establish that, you need an evaluation strategy that deliberately tests the kinds of distribution shifts you expect to encounter in practice."
+      ],
+      "ja": "汎化とは未学習データで有用な予測を行う能力。通常のテストセットで高精度でも分布シフトには弱い場合があり、実際に予想される条件変化に即した評価が必要。",
+      "keywords": [
+        "shortcuts",
+        "held-out test set",
+        "distribution shift",
+        "data-generating process",
+        "evaluation strategy"
+      ],
+      "cloze": [
+        "hold up in a new setting",
+        "shortcuts",
+        "held-out test set",
+        "far from representative",
+        "distribution shifts"
+      ],
+      "expressions": [
+        {
+          "en": "hold up in a new setting",
+          "ja": "新しい条件でも通用する",
+          "example": "Does the model's performance hold up in a new setting?"
+        },
+        {
+          "en": "only to see ...",
+          "ja": "～したものの結局…になる",
+          "example": "We optimized the benchmark, only to see performance drop on external data."
+        },
+        {
+          "en": "far from representative of ...",
+          "ja": "～を十分に代表していない",
+          "example": "Our training set is far from representative of the clinical population."
+        }
+      ],
+      "questions": [
+        "Does good performance on a held-out test set establish robustness?",
+        "How would you evaluate generalization to a new protein family?"
+      ]
+    },
+    {
+      "id": "s002",
+      "collection": "scientific",
+      "category": "biology",
+      "title": "The Gap Between Protein Design and Experimental Validation",
+      "subtitle": "計算上の妥当性と実験での機能",
+      "script": [
+        "One thing that often gets overlooked in discussions of generative protein design is the gap between computational plausibility and biological functionality.",
+        "Say you're trying to design a binder for a therapeutic target. You can generate a backbone with a diffusion model, design a sequence for it, and then run the sequence through a structure prediction model.",
+        "Everything might look promising on paper. But a confident structural prediction doesn't necessarily tell you whether the protein will express well, remain soluble, or bind with the affinity and specificity you're looking for.",
+        "In other words, we're optimizing computational proxies because the properties we actually care about are difficult or expensive to measure.",
+        "What I'd be interested in exploring is how we can use experimental measurements to improve those proxies, select better candidates in subsequent design rounds, and ultimately make the whole process more reliable.",
+        "The critical question is whether the computational score is predictive of the experimental outcome."
+      ],
+      "ja": "生成設計の予測構造に自信があっても、発現・溶解性・結合親和性・特異性は保証されない。実測値を用いて代理指標や候補選定を改善し、実験結果に対する予測性能を検証することが重要。",
+      "keywords": [
+        "backbone",
+        "sequence design",
+        "structure confidence",
+        "affinity and specificity",
+        "computational proxies",
+        "experimental feedback"
+      ],
+      "cloze": [
+        "gets overlooked",
+        "run the sequence through",
+        "on paper",
+        "computational proxies",
+        "subsequent design rounds"
+      ],
+      "expressions": [
+        {
+          "en": "run ... through ...",
+          "ja": "～を…に通して処理する",
+          "example": "We ran the designed sequences through an independent prediction model."
+        },
+        {
+          "en": "on paper",
+          "ja": "理論上・計算上は",
+          "example": "The design looks promising on paper, but we need experimental data."
+        },
+        {
+          "en": "the properties we actually care about",
+          "ja": "本当に重要な特性",
+          "example": "The proxy should correlate with the properties we actually care about."
+        }
+      ],
+      "questions": [
+        "Why is a structural confidence score not a direct measure of binding affinity?",
+        "How could active learning improve a protein design pipeline?"
+      ]
+    },
+    {
+      "id": "s003",
+      "collection": "scientific",
+      "category": "world-models",
+      "title": "Why Predicting in Latent Space Might Help",
+      "subtitle": "潜在空間予測と世界モデル",
+      "script": [
+        "What I find interesting about latent-space prediction is that it gives you a way of separating the aspects of an observation that are useful for prediction from those that might be largely irrelevant.",
+        "Imagine trying to predict the next frame in a video. If the model has to reconstruct every pixel, it may spend a lot of its capacity on details that are difficult to predict and have very little to do with the underlying dynamics.",
+        "Instead, you could train an encoder to represent observations in a latent space, then learn to predict representations of future or unobserved states.",
+        "The hope is that this encourages the model to capture higher-level structure without explicitly modeling every low-level detail.",
+        "But there's a trade-off. If the representation discards information that's essential to a downstream task, better latent prediction won't necessarily translate into better decisions.",
+        "So I'd want to evaluate not only the prediction objective itself, but also what the learned representations allow the model to do."
+      ],
+      "ja": "潜在表現を予測することで、低レベルの予測困難な細部ではなく高次構造を学べる可能性がある。一方で必要な情報を捨てる危険もあり、予測損失だけでなく下流タスクでの有用性を評価すべき。",
+      "keywords": [
+        "encoder",
+        "latent space",
+        "higher-level structure",
+        "irrelevant details",
+        "downstream task"
+      ],
+      "cloze": [
+        "latent-space prediction",
+        "reconstruct every pixel",
+        "underlying dynamics",
+        "higher-level structure",
+        "there's a trade-off"
+      ],
+      "expressions": [
+        {
+          "en": "have very little to do with ...",
+          "ja": "～とほとんど関係がない",
+          "example": "Texture details may have very little to do with the control objective."
+        },
+        {
+          "en": "the hope is that ...",
+          "ja": "期待されるのは～だ",
+          "example": "The hope is that the model learns a more transferable representation."
+        },
+        {
+          "en": "translate into ...",
+          "ja": "～という結果につながる",
+          "example": "Lower prediction error doesn't necessarily translate into better control."
+        }
+      ],
+      "questions": [
+        "Why might a latent-space objective be preferable to pixel reconstruction?",
+        "What prevents a learned representation from discarding task-relevant information?"
+      ]
+    }
+  ]
+}
