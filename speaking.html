@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="研究者の英語を聞き、専門的な英語スピーチを練習する。"><meta name="theme-color" content="#15283d">
+<title>Speaking Lab | English Expressions</title>
+<link rel="stylesheet" href="assets/styles.css?v=concise-1"><link rel="stylesheet" href="assets/learning.css?v=ux-2"><link rel="stylesheet" href="assets/speaking.css?v=1">
+<script defer src="assets/kokoro.js?v=concise-1"></script><script defer src="assets/speech.js?v=concise-1"></script><script defer src="assets/learning.js?v=1"></script><script defer src="assets/speaking-core.js?v=1"></script><script defer src="assets/speaking.js?v=1"></script></head>
+<body><header class="hero"><div class="eyebrow">ENGLISH EXPRESSIONS</div><h1>Speaking Lab</h1><p>研究者の発話から学び、科学について自分の言葉で話す。</p><nav class="nav" aria-label="学習サイト"><a class="speaking-nav" href="index.html">実践会話・英検1級</a><a class="speaking-nav" href="speaking.html" aria-current="page">専門スピーチ</a></nav></header>
+<main class="speaking-main">
+<section class="learning-home" aria-labelledby="speaking-home-title"><h2 id="speaking-home-title">今日のスピーキング</h2><div class="learning-metrics"><div><span>復習対象</span><strong id="sp-due">—</strong></div><div><span>復習予定</span><strong id="sp-scheduled">—</strong></div><div><span>未学習</span><strong id="sp-new">—</strong></div></div><div class="learning-actions"><button type="button" id="sp-today" class="learning-primary" disabled>次の教材を練習</button></div><p id="sp-status" role="status">読み込み中…</p></section>
+<div class="speaking-layout">
+<section class="sp-library" aria-labelledby="sp-list-title"><h2 id="sp-list-title">教材</h2>
+<label for="sp-search">検索</label><input type="search" id="sp-search" placeholder="AI・研究者・表現など">
+<label for="sp-collection">コレクション</label><select id="sp-collection"><option value="">すべて</option><option value="authentic">Authentic English</option><option value="scientific">Scientific English</option></select>
+<label for="sp-category">分野</label><select id="sp-category"><option value="">すべて</option></select>
+<p id="sp-count" role="status"></p><div id="sp-list"></div></section>
+<section id="sp-lesson" class="card sp-lesson" aria-labelledby="sp-title" hidden>
+<p class="eyebrow sp-eyebrow" id="sp-label"></p><h2 id="sp-title" tabindex="-1"></h2><p id="sp-subtitle" class="sp-muted"></p>
+<div id="sp-source" class="sp-source" hidden><h3>1. 本人の発話を聞く</h3><p id="sp-source-info"></p><div class="sp-actions"><a id="sp-video" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">該当区間から動画を再生</a><a id="sp-transcript" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">公式トランスクリプト</a></div><p class="sp-muted">動画は指定時刻から再生されます。終了時刻で手動停止してください。外部サイトが開きます。</p></div>
+<h3>2. 自分の言葉で説明する</h3><p class="sp-muted" id="sp-script-note">独自の学習用原稿（本人の逐語録ではありません）</p><p id="sp-wordcount"></p>
+<div class="sp-modes" id="sp-modes" role="group" aria-label="練習モード"><button type="button" data-mode="full" aria-pressed="true">全文</button><button type="button" data-mode="cloze" aria-pressed="false">穴埋め</button><button type="button" data-mode="keywords" aria-pressed="false">キーワード</button><button type="button" data-mode="recall" aria-pressed="false">完全暗唱</button></div>
+<div id="sp-script" class="sp-script" aria-live="polite"></div>
+<div id="sp-model-audio" class="sp-actions"><button id="sp-read-all" type="button" class="speech-button" data-speech="" aria-pressed="false"><span class="play-label">練習原稿をKokoroで再生</span><span class="stop-label" aria-hidden="true">停止</span></button><p class="sp-muted">合成音声であり、研究者本人の音声ではありません。</p></div>
+<details id="sp-meaning"><summary>日本語の要点</summary><p id="sp-ja"></p></details>
+<h3>3. 録音して聞き直す</h3><p class="sp-muted">最大180秒。録音はこのページ内のみで扱い、サーバー送信・自動保存・AI採点は行いません。必要な音声はダウンロードしてください。教材を切り替えると録音は消えます。</p>
+<div class="sp-actions"><button type="button" id="sp-record" class="learning-primary">録音開始</button><button type="button" id="sp-stop" disabled>停止</button><span id="sp-time" aria-label="録音経過時間">0:00 / 3:00</span></div>
+<p id="sp-record-status" role="status"></p><audio id="sp-playback" controls hidden></audio><div class="sp-actions"><a id="sp-download" download hidden>録音を保存</a><button type="button" id="sp-discard" hidden>録音を削除</button></div>
+<h3>4. 表現を他の話題に応用する</h3><details id="sp-expressions"><summary>Key Expressions</summary><div id="sp-expression-list"></div></details>
+<h3>5. 即興ディスカッション</h3><ol id="sp-questions" lang="en"></ol>
+<h3>6. 振り返りと復習</h3><p>原稿を見ずに説明できたか、自己評価してください。</p><div class="learning-grades" id="sp-grades"><button type="button" data-rating="again">もう一度</button><button type="button" data-rating="hard">難しかった</button><button type="button" data-rating="known">説明できた</button><button type="button" data-rating="easy">余裕で説明できた</button></div><p id="sp-feedback" role="status"></p>
+</section></div>
+<section class="audio-settings" aria-label="音声設定"><div class="audio-header"><strong>音声</strong><button id="speech-stop" type="button" disabled>停止</button></div><p id="speech-status" role="status"></p><details id="audio-preferences"><summary>音声設定</summary><div class="audio-options"><label for="speech-rate">速度<select id="speech-rate"><option value="0.75">0.75× ゆっくり</option><option value="0.85">0.85×</option><option value="1" selected>1× 標準</option><option value="1.15">1.15×</option></select></label><label for="ai-voice">話者 B / 表現・例文<select id="ai-voice"><option value="af_heart">Heart / 米国・女性</option><option value="am_michael">Michael / 米国・男性</option><option value="bf_emma">Emma / 英国・女性</option><option value="bm_fable">Fable / 英国・男性</option></select></label><label for="ai-partner">話者 A / 相手<select id="ai-partner"><option value="af_heart">Heart / 米国・女性</option><option value="am_michael" selected>Michael / 米国・男性</option><option value="bf_emma">Emma / 英国・女性</option><option value="bm_fable">Fable / 英国・男性</option></select></label></div><p class="audio-note">初回の音声生成には100MB以上の通信が必要な場合があります。</p><div class="audio-preview"><button type="button" class="speech-button" data-speech="I see what you mean. Let’s figure it out together." data-kind="preview" aria-pressed="false"><span class="play-label">試聴する</span><span class="stop-label" aria-hidden="true">停止</span></button><button type="button" id="ai-clear">生成音声キャッシュを削除</button></div></details></section>
+<noscript>このサイトにはJavaScriptが必要です。</noscript></main><footer>オリジナルの練習用教材・非公式英検関連サイト。原典音声・逐語録は提供元へのリンクのみ掲載しています。復習記録はこのブラウザに保存されます。</footer></body></html>

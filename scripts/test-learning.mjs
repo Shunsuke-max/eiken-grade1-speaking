@@ -18,3 +18,5 @@ assert.deepEqual(summary(records,'conversation',mixed,now).scheduled.map(r=>r.id
 assert.deepEqual(queue(records,'conversation',mixed,now,1,0),[]);
 assert.deepEqual(restore({'conversation:a':a},{'conversation:a':'again'},now)['conversation:a'],a);
 console.log('Learning scheduler checks passed.');
+
+await import('./test-speaking.mjs');
