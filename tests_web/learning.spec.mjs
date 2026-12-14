@@ -85,3 +85,27 @@ test("speaking recorder handles denied microphone without leaving controls locke
  await page.locator("#sp-record").click();await expect(page.locator("#sp-record-status")).toContainText("録音を開始できません");
  await expect(page.locator("#sp-record")).toBeEnabled();await expect(page.locator("#sp-list button").first()).toBeEnabled();
 });
+
+test("speaking recording is local and is discarded on lesson change",async({page})=>{
+ await page.addInitScript(()=>{
+  window.stoppedTracks=0;
+  Object.defineProperty(navigator,"mediaDevices",{value:{getUserMedia:async()=>({getTracks:()=>[{stop:()=>window.stoppedTracks++}]})}});
+  window.MediaRecorder=class {
+   constructor(){this.state="inactive";this.mimeType="audio/webm";}
+   start(){this.state="recording";}
+   stop(){this.state="inactive";queueMicrotask(()=>{this.ondataavailable({data:new Blob(["mock audio"],{type:this.mimeType})});this.onstop();});}
+  };
+ });
+ await page.goto(url+"speaking.html");await expect(page.locator("#sp-title")).toBeVisible();
+ await page.locator("#sp-record").click();await expect(page.locator("#sp-record-status")).toHaveText("録音中…");
+ await expect(page.locator("#sp-list button").first()).toBeDisabled();
+ await expect(page.locator("#sp-read-all")).toBeDisabled();
+ await page.locator("#sp-stop").click();await expect(page.locator("#sp-record-status")).toContainText("録音終了");
+ await expect(page.locator("#sp-playback")).toHaveAttribute("src",/^blob:/);
+ await expect(page.locator("#sp-download")).toHaveAttribute("download","speaking-a001.webm");
+ expect(await page.evaluate(()=>window.stoppedTracks)).toBe(1);
+ expect(await page.evaluate(()=>localStorage.getItem("expression-speaking-review-v1"))).toBeNull();
+ await page.locator('[data-lesson="a002"]').click();
+ await expect(page.locator("#sp-playback")).toBeHidden();
+ await expect(page.locator("#sp-playback")).not.toHaveAttribute("src",/./);
+});

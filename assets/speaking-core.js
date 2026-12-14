@@ -17,7 +17,7 @@ function validate(data){
   if(l.collection==="authentic"){
    const s=l.source;
    if(!s||![s.speaker,s.title,s.date,s.transcript].every(text)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!/^[-_a-zA-Z0-9]{11}$/.test(s.videoId)||!Number.isInteger(s.start)||!Number.isInteger(s.end)||s.start<0||s.end<=s.start||s.end-s.start>180)fail();
-   const url=new URL(s.transcript);if(url.protocol!=="https:"||!["lexfridman.com","www.lexfridman.com"].includes(url.hostname)||url.username||url.password)fail();
+   const url=new URL(s.transcript);if(url.protocol!=="https:"||!url.hostname||url.username||url.password)fail();
   }else if(l.source!==undefined)fail();
  }
  return data;

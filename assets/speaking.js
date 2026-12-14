@@ -25,11 +25,11 @@ function renderMode(next){
  // Do not expose the full script through the audio button while in recall modes.
  $("sp-read-all").dataset.speech=mode==="full"?current.script.join(" "):"";
  $("sp-meaning").open=false;$("sp-expressions").open=false;
- audio.sync($("sp-model-audio"));
+ audio.sync($("sp-model-audio"));controls();
 }
 function select(l,focus=false){
  if(busy())return;
- if(current?.id!==l.id){clearClip();$("sp-time").textContent="0:00 / 3:00";$("sp-record-status").textContent="";}
+ if(current?.id!==l.id){clearClip();$("sp-time").textContent="0:00 / 3:00";$("sp-record-status").textContent=recordingSupported?"":"このブラウザではマイク録音を利用できません。";}
  audio.stop();current=l;selectedRating=null;$("sp-lesson").hidden=false;$("sp-label").textContent=(l.collection==="authentic"?"AUTHENTIC ENGLISH":"SCIENTIFIC ENGLISH")+" / "+l.id.toUpperCase();
  $("sp-title").textContent=l.title;$("sp-subtitle").textContent=l.subtitle;$("sp-wordcount").textContent=l.script.join(" ").split(/\s+/).length+" words · 約1〜2分";
  $("sp-source").hidden=!l.source;
@@ -57,7 +57,7 @@ $("sp-grades").addEventListener("click",e=>{
 const MAX=180;let recorder=null,stream=null,clipURL=null,chunks=[],timer=null,start=0,pending=false,discarding=false,generation=0;
 const recordingSupported=typeof MediaRecorder==="function"&&typeof navigator.mediaDevices?.getUserMedia==="function";
 function busy(){return pending||!!recorder;}
-function controls(){ $("sp-record").disabled=!recordingSupported||busy();$("sp-stop").disabled=!recorder||recorder.state!=="recording";lockNavigation();}
+function controls(){ $("sp-record").disabled=!recordingSupported||busy();$("sp-stop").disabled=!recorder||recorder.state!=="recording";$("sp-read-all").disabled=busy()||!audio.supported||mode!=="full";lockNavigation();}
 function clearClip(){
  if(clipURL){URL.revokeObjectURL(clipURL);clipURL=null;}
  const p=$("sp-playback");p.pause();p.removeAttribute("src");p.load();p.hidden=true;
@@ -93,6 +93,7 @@ $("sp-record").addEventListener("click",async()=>{
 });
 $("sp-stop").addEventListener("click",stopRecording);
 $("sp-discard").addEventListener("click",()=>{clearClip();$("sp-record-status").textContent="録音を削除しました。";$("sp-time").textContent="0:00 / 3:00";});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)return;if(pending){generation++;pending=false;stopTracks();$("sp-record-status").textContent="録音開始を取り消しました。";controls();}else if(recorder?.state==="recording")stopRecording();});
 window.addEventListener("pagehide",()=>{generation++;pending=false;clearInterval(timer);if(recorder?.state==="recording")recorder.stop();recorder=null;chunks=[];stopTracks();clearClip();controls();});
 if(!recordingSupported){$("sp-record").disabled=true;$("sp-record-status").textContent="このブラウザではマイク録音を利用できません。";}
 async function load(){
