@@ -2,8 +2,8 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="研究者の英語を聞き、専門的な英語スピーチを練習する。"><meta name="theme-color" content="#15283d">
 <title>Speaking Lab | English Expressions</title>
-<link rel="stylesheet" href="assets/styles.css?v=concise-1"><link rel="stylesheet" href="assets/learning.css?v=ux-2"><link rel="stylesheet" href="assets/speaking.css?v=1">
-<script defer src="assets/kokoro.js?v=concise-1"></script><script defer src="assets/speech.js?v=concise-1"></script><script defer src="assets/learning.js?v=1"></script><script defer src="assets/speaking-core.js?v=1"></script><script defer src="assets/speaking.js?v=1"></script></head>
+<link rel="stylesheet" href="assets/styles.css?v=concise-1"><link rel="stylesheet" href="assets/learning.css?v=ux-2"><link rel="stylesheet" href="assets/speaking.css?v=2">
+<script defer src="assets/kokoro.js?v=concise-1"></script><script defer src="assets/speech.js?v=concise-1"></script><script defer src="assets/learning.js?v=1"></script><script defer src="assets/speaking-core.js?v=2"></script><script defer src="assets/speaking.js?v=2"></script></head>
 <body><header class="hero"><div class="eyebrow">ENGLISH EXPRESSIONS</div><h1>Speaking Lab</h1><p>研究者の発話から学び、科学について自分の言葉で話す。</p><nav class="nav" aria-label="学習サイト"><a class="speaking-nav" href="index.html">実践会話・英検1級</a><a class="speaking-nav" href="speaking.html" aria-current="page">専門スピーチ</a></nav></header>
 <main class="speaking-main">
 <section class="learning-home" aria-labelledby="speaking-home-title"><h2 id="speaking-home-title">今日のスピーキング</h2><div class="learning-metrics"><div><span>復習対象</span><strong id="sp-due">—</strong></div><div><span>復習予定</span><strong id="sp-scheduled">—</strong></div><div><span>未学習</span><strong id="sp-new">—</strong></div></div><div class="learning-actions"><button type="button" id="sp-today" class="learning-primary" disabled>次の教材を練習</button></div><p id="sp-status" role="status">読み込み中…</p></section>
@@ -16,13 +16,24 @@
 <section id="sp-lesson" class="card sp-lesson" aria-labelledby="sp-title" hidden>
 <p class="eyebrow sp-eyebrow" id="sp-label"></p><h2 id="sp-title" tabindex="-1"></h2><p id="sp-subtitle" class="sp-muted"></p>
 <div id="sp-source" class="sp-source" hidden><h3>1. 本人の発話を聞く</h3><p id="sp-source-info"></p><div class="sp-actions"><a id="sp-video" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">該当区間から動画を再生</a><a id="sp-transcript" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">公式トランスクリプト</a></div><p class="sp-muted">動画は指定時刻から再生されます。終了時刻で手動停止してください。外部サイトが開きます。</p></div>
-<h3>2. 自分の言葉で説明する</h3><p class="sp-muted" id="sp-script-note">独自の学習用原稿（本人の逐語録ではありません）</p><p id="sp-wordcount"></p>
-<div class="sp-modes" id="sp-modes" role="group" aria-label="練習モード"><button type="button" data-mode="full" aria-pressed="true">全文</button><button type="button" data-mode="cloze" aria-pressed="false">穴埋め</button><button type="button" data-mode="keywords" aria-pressed="false">キーワード</button><button type="button" data-mode="recall" aria-pressed="false">完全暗唱</button></div>
+<h3>2. 暗唱して自分の言葉で話す</h3><p class="sp-muted" id="sp-script-note">独自の学習用原稿（本人の逐語録ではありません）</p><p id="sp-wordcount"></p>
+<div class="sp-modes" id="sp-modes" role="group" aria-label="暗唱モード"><button type="button" data-mode="full" aria-pressed="true">全文</button><button type="button" data-mode="cloze" aria-pressed="false">穴埋め</button><button type="button" data-mode="initials" aria-pressed="false">頭文字</button><button type="button" data-mode="keywords" aria-pressed="false">キーワード</button><button type="button" data-mode="recall" aria-pressed="false">完全暗唱</button></div>
+<p id="sp-mode-hint" class="sp-muted"></p>
+<div id="sp-drill-tools" class="sp-actions sp-drill-tools"></div>
 <div id="sp-script" class="sp-script" aria-live="polite"></div>
+<div id="sp-hint-box" class="sp-hint-box" hidden></div>
 <div id="sp-model-audio" class="example sp-actions"><button id="sp-read-all" type="button" class="speech-button" data-speech="" aria-pressed="false"><span class="play-label">練習原稿をKokoroで再生</span><span class="stop-label" aria-hidden="true">停止</span></button><p class="sp-muted">合成音声であり、研究者本人の音声ではありません。</p></div>
 <details id="sp-meaning"><summary>日本語の要点</summary><p id="sp-ja"></p></details>
-<h3>3. 録音して聞き直す</h3><p class="sp-muted">最大180秒（別タブに移動すると終了）。録音はこのページ内のみで扱い、サーバー送信・自動保存・AI採点は行いません。必要な音声はダウンロードしてください。教材を切り替えると録音は消えます。</p>
-<div class="sp-actions"><button type="button" id="sp-record" class="learning-primary">録音開始</button><button type="button" id="sp-stop" disabled>停止</button><span id="sp-time" aria-label="録音経過時間">0:00 / 3:00</span></div>
+<details id="sp-check-panel"><summary>暗唱チェック（文字で答え合わせ）</summary>
+<p class="sp-muted">思い出した英文を入力（OSの音声入力も可）すると、原稿との差分と抜け表現をこのブラウザ内だけで確認します。</p>
+<label for="sp-attempt" class="sp-field-label">暗唱した英文</label>
+<textarea id="sp-attempt" class="sp-attempt" rows="5" lang="en" spellcheck="false" autocomplete="off" autocapitalize="sentences"></textarea>
+<div class="sp-actions"><button type="button" id="sp-check" class="learning-primary">照合する</button><button type="button" id="sp-check-clear">入力をクリア</button></div>
+<div id="sp-check-result" class="sp-check-result" aria-live="polite" hidden></div>
+</details>
+<h3>3. 録音して聞き直す</h3><p class="sp-muted">別タブに移動すると終了。録音はこのページ内のみで扱い、サーバー送信・自動保存・AI採点は行いません。必要な音声は保存してください。教材を切り替えると録音は消えます。</p>
+<div class="sp-targets" id="sp-targets" role="group" aria-label="目標時間"><span class="sp-muted">目標時間:</span><button type="button" data-limit="60" aria-pressed="true">60秒（暗唱）</button><button type="button" data-limit="90" aria-pressed="false">90秒</button><button type="button" data-limit="180" aria-pressed="false">180秒（自由）</button></div>
+<div class="sp-actions"><button type="button" id="sp-record" class="learning-primary">録音開始</button><button type="button" id="sp-stop" disabled>停止</button><span id="sp-time" aria-label="録音経過時間">0:00 / 1:00</span></div>
 <p id="sp-record-status" role="status"></p><audio id="sp-playback" controls hidden></audio><div class="sp-actions"><a id="sp-download" download hidden>録音を保存</a><button type="button" id="sp-discard" hidden>録音を削除</button></div>
 <h3>4. 表現を他の話題に応用する</h3><details id="sp-expressions"><summary>Key Expressions</summary><div id="sp-expression-list"></div></details>
 <h3>5. 即興ディスカッション</h3><ol id="sp-questions" lang="en"></ol>
