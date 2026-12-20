@@ -407,6 +407,156 @@
         "Why might a latent-space objective be preferable to pixel reconstruction?",
         "What prevents a learned representation from discarding task-relevant information?"
       ]
+    },
+    {
+      "id": "s004",
+      "collection": "scientific",
+      "category": "machine-learning",
+      "title": "Why Data Quality Beats a Bigger Model",
+      "subtitle": "データ品質とモデル規模",
+      "script": [
+        "It's tempting to assume that a bigger model will automatically fix a weak prediction, but in practice, data quality often sets the real ceiling.",
+        "Scaling up parameters helps a model fit richer patterns. Still, if the training data is noisy, duplicated, or heavily biased, a larger model just learns those flaws more efficiently.",
+        "That matters even more in scientific domains, where every labeled example can be expensive and subtle measurement errors are easy to overlook.",
+        "Before jumping to a heavier architecture, it usually pays to ask what the dataset is missing and whether the labels actually reflect what you care about.",
+        "In many projects, cleaning the labels and adding a few informative examples deliver far larger gains than doubling the size of the model."
+      ],
+      "ja": "モデルを大きくすれば精度が伸びるとは限らない。ノイズや重複、偏りがあると大規模モデルほどその欠陥を効率よく学習してしまう。ラベルの見直しや質の高いデータ追加のほうが、規模拡大より大きな改善につながることも多い。",
+      "keywords": [
+        "data quality ceiling",
+        "noisy or biased data",
+        "expensive labels",
+        "audit the dataset",
+        "clean examples over scale"
+      ],
+      "cloze": [
+        "sets the real ceiling",
+        "learns those flaws more efficiently",
+        "measurement errors",
+        "it usually pays to ask",
+        "far larger gains"
+      ],
+      "expressions": [
+        {
+          "en": "sets the real ceiling",
+          "ja": "実質的な上限を決める",
+          "example": "In low-data settings, assay noise often sets the real ceiling on accuracy."
+        },
+        {
+          "en": "it usually pays to ...",
+          "ja": "たいてい～する価値がある",
+          "example": "Before tuning hyperparameters, it usually pays to inspect the training errors."
+        },
+        {
+          "en": "deliver far larger gains than ...",
+          "ja": "～よりはるかに大きな改善をもたらす",
+          "example": "Curating negative examples can deliver far larger gains than adding more layers."
+        }
+      ],
+      "questions": [
+        "When would you prioritize collecting better data over training a larger model?",
+        "What kinds of hidden bias or noise are hardest to detect in your dataset?"
+      ]
+    },
+    {
+      "id": "s005",
+      "collection": "scientific",
+      "category": "machine-learning",
+      "title": "When a Benchmark Score Doesn't Match Real Performance",
+      "subtitle": "ベンチマークと実環境の評価ギャップ",
+      "script": [
+        "A strong benchmark score feels reassuring, yet it's surprisingly easy for a model to look impressive on a leaderboard and still struggle in real use.",
+        "One common reason is subtle data leakage. When near-duplicate examples show up in both training and test sets, the score measures memorization rather than useful reasoning.",
+        "Even without leakage, standard metrics can hide the mistakes you actually care about. High average accuracy doesn't tell you whether the model fails on rare but critical cases.",
+        "A better approach is to design evaluations around the real decision the model will support, including realistic splits and targeted failure tests.",
+        "Benchmarks are great for tracking progress, as long as you remember they're a proxy for real-world value rather than the goal itself."
+      ],
+      "ja": "ベンチマークで高得点でも実環境で苦戦することは珍しくない。データリークによる暗記や、平均精度が希少だが重大な失敗を覆い隠すことが原因になる。実際の意思決定に沿ったデータ分割と失敗テストで評価する必要がある。",
+      "keywords": [
+        "leaderboard gap",
+        "data leakage",
+        "average accuracy",
+        "realistic splits",
+        "proxy for real value"
+      ],
+      "cloze": [
+        "look impressive on a leaderboard",
+        "subtle data leakage",
+        "measures memorization",
+        "rare but critical cases",
+        "a proxy for real-world value"
+      ],
+      "expressions": [
+        {
+          "en": "look impressive on a leaderboard",
+          "ja": "ランキング上では立派に見える",
+          "example": "A model can look impressive on a leaderboard without being reliable in deployment."
+        },
+        {
+          "en": "measures memorization rather than ...",
+          "ja": "～ではなく暗記を測ってしまっている",
+          "example": "If similar sequences leak across splits, the test score measures memorization rather than generalization."
+        },
+        {
+          "en": "a proxy for real-world value rather than ...",
+          "ja": "～ではなく実世界での価値の代理指標",
+          "example": "Treat validation loss as a proxy for real-world value rather than the final objective."
+        }
+      ],
+      "questions": [
+        "What makes a train-test split realistic in a real-world or scientific project?",
+        "Can you think of a case where average accuracy hides an unacceptable failure?"
+      ]
+    },
+    {
+      "id": "s006",
+      "collection": "scientific",
+      "category": "machine-learning",
+      "title": "Why Calibration Matters as Much as Accuracy",
+      "subtitle": "確率校正と不確実性",
+      "script": [
+        "Most people focus on how often a model is right, but in high-stakes decisions, knowing when it might be wrong matters just as much.",
+        "That's where calibration comes in. A well-calibrated model attaches a realistic confidence score to each prediction, so an eighty percent estimate is actually right about eighty percent of the time.",
+        "Modern deep networks are notoriously overconfident. They can produce sharp probabilities even on unfamiliar inputs, which makes it hard to tell a solid prediction from a lucky guess.",
+        "When probabilities are trustworthy, you can allocate attention wisely: act quickly on confident calls and send uncertain cases to human review or further experiments.",
+        "So accuracy tells you how well a model scores overall, while calibration tells you how much you should actually trust it."
+      ],
+      "ja": "重要な意思決定では、正解率と同じくらい「いつ間違えそうか」が大切になる。校正されたモデルでは、80%の予測が実際に約8割当たる。過信しやすい深層モデルの信頼度を正しく見積もることで、人の確認や追加実験にリソースを配分できる。",
+      "keywords": [
+        "knowing when it's wrong",
+        "realistic confidence",
+        "overconfident networks",
+        "prioritize uncertain cases",
+        "trustworthiness"
+      ],
+      "cloze": [
+        "in high-stakes decisions",
+        "a realistic confidence score",
+        "notoriously overconfident",
+        "a solid prediction from a lucky guess",
+        "allocate attention wisely"
+      ],
+      "expressions": [
+        {
+          "en": "in high-stakes decisions",
+          "ja": "影響の大きい意思決定では",
+          "example": "In high-stakes decisions, overconfident errors can be much costlier than abstaining."
+        },
+        {
+          "en": "makes it hard to tell ...",
+          "ja": "～を見分けるのを難しくする",
+          "example": "Poor calibration makes it hard to tell whether a top-ranked candidate is genuinely promising."
+        },
+        {
+          "en": "allocate attention wisely",
+          "ja": "注意やリソースを賢く配分する",
+          "example": "Reliable uncertainty scores help teams allocate attention wisely across expensive experiments."
+        }
+      ],
+      "questions": [
+        "Why can an overconfident model be riskier than a slightly less accurate, well-calibrated one?",
+        "How would you use uncertainty estimates to decide which experiment to run next?"
+      ]
     }
   ]
 }
