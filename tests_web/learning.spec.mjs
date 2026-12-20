@@ -109,3 +109,36 @@ test("speaking recording is local and is discarded on lesson change",async({page
  await expect(page.locator("#sp-playback")).toBeHidden();
  await expect(page.locator("#sp-playback")).not.toHaveAttribute("src",/./);
 });
+
+test("speaking lab supports interactive recitation ladder, hints, check diff and target time",async({page})=>{
+ await page.goto(url+"speaking.html");await expect(page.locator("#sp-title")).toBeVisible();
+ await expect(page.locator("#sp-time")).toHaveText("0:00 / 1:00");
+ await page.getByRole("button",{name:"90秒"}).click();
+ await expect(page.locator("#sp-time")).toHaveText("0:00 / 1:30");
+ // Full mode chunk toggle
+ await page.getByRole("button",{name:"次の段落を隠す"}).click();
+ await expect(page.locator("#sp-drill-tools")).toContainText("非表示: 1 /");
+ await expect(page.locator(".sp-chunk-hidden")).toHaveCount(1);
+ // Cloze mode interactive reveal
+ await page.getByRole("button",{name:"穴埋め"}).click();
+ await expect(page.locator("#sp-script")).not.toContainText("a starting point");
+ await page.locator(".sp-blank").first().click();
+ await expect(page.locator(".sp-blank").first()).toHaveAttribute("aria-pressed","true");
+ await expect(page.locator("#sp-script")).toContainText("a starting point");
+ await page.getByRole("button",{name:"空欄をリセット"}).click();
+ await expect(page.locator("#sp-script")).not.toContainText("a starting point");
+ // Initials mode and sentence hint
+ await page.getByRole("button",{name:"頭文字"}).click();
+ await expect(page.locator("#sp-script")).toHaveClass(/is-initials/);
+ await expect(page.locator("#sp-model-audio")).toBeHidden();
+ await page.getByRole("button",{name:"次の1文を見る"}).click();
+ await expect(page.locator("#sp-hint-box")).toBeVisible();
+ await expect(page.locator("#sp-hint-box")).toContainText("ヒント（表示中 1 /");
+ // Recall check diff
+ await page.locator("#sp-check-panel summary").click();
+ await page.locator("#sp-attempt").fill("I think the way to look at AlphaFold is that it gives us a starting point rather than a complete picture.");
+ await page.locator("#sp-check").click();
+ await expect(page.locator("#sp-check-result")).toContainText("一致率");
+ await expect(page.locator("#sp-check-result")).toContainText("表現 1 / 3");
+ await expect(page.locator("#sp-list")).toContainText("暗唱 ");
+});
